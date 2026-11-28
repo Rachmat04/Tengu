@@ -27,6 +27,7 @@
     const apiPost = deps.apiPost;
     const withToolTag = deps.withToolTag;
     const formatApiError = deps.formatApiError;
+    const getLogIdSuffix = deps.getLogIdSuffix;
 
     // Hides the given revisions on one page and logs the real result.
     // Returns true when at least one revision was hidden. Per-item
@@ -74,7 +75,8 @@
           ? items.length - failed.length
           : idlist.length;
         addLog(
-          `[Revdel] Hid ${hiddenCount} of ${idlist.length} revision(s) at: "${title}" (revision IDs: ${idlist.join(", ")}; hidden: ${String(config.rdHides).replace(/\|$/, "").replace(/\|/g, ", ")}${config.os ? "; suppressed" : ""})`,
+          `[Revdel] Hid ${hiddenCount} of ${idlist.length} revision(s) at: "${title}" (revision IDs: ${idlist.join(", ")}; hidden: ${String(config.rdHides).replace(/\|$/, "").replace(/\|/g, ", ")}${config.os ? "; suppressed" : ""})` +
+            getLogIdSuffix(result, "revisiondelete"),
         );
         onRevdel();
         return true;

@@ -2,7 +2,7 @@
  * ============================================================================
  * Tengu — 天狗
  * All-in-one wiki moderation tool — Main script
- * Version 2.280.0
+ * Version 2.281.0
  * ============================================================================
  * PURPOSE:
  * An all-in-one moderation script for MediaWiki that streamlines user blocking,
@@ -362,6 +362,7 @@ $(function () {
           withToolTag,
           translateDurationId,
           makeDisplaySection,
+          getLogIdSuffix,
         } = window.TenguDOM.create();
 
         // The ✨ "Fix links in reason" helpers were MOVED to
@@ -556,6 +557,7 @@ $(function () {
         // and returns the core function wrapped inside work().
         const { unblockTarget: unblockTargetCore } = window.TenguUnblock.create(
           {
+            getLogIdSuffix: getLogIdSuffix,
             apiPost: apiPost,
             pageExists: pageExists,
             withToolTag: withToolTag,
@@ -569,6 +571,7 @@ $(function () {
         // below and returns the core function wrapped inside work().
         const { undeleteTarget: undeleteTargetCore } =
           window.TenguUndelete.create({
+            getLogIdSuffix: getLogIdSuffix,
             apiGet: apiGet,
             apiPost: apiPost,
             pageExists: pageExists,
@@ -593,6 +596,7 @@ $(function () {
         // receives the shared helpers below and returns the core function
         // wrapped inside work().
         const { blockTarget: blockTargetCore } = window.TenguBlock.create({
+          getLogIdSuffix: getLogIdSuffix,
           createDialog: createDialog,
           makeBtn: makeBtn,
           apiPost: apiPost,
@@ -661,6 +665,7 @@ $(function () {
         // function wrapped inside work().
         const { movePageTarget: movePageTargetCore } =
           window.TenguMovePage.create({
+            getLogIdSuffix: getLogIdSuffix,
             apiGet: apiGet,
             apiPost: apiPost,
             pageExists: pageExists,
@@ -674,6 +679,7 @@ $(function () {
         // below and returns the core function wrapped inside work().
         const { moveToSandboxTarget: moveToSandboxTargetCore } =
           window.TenguMoveSandbox.create({
+            getLogIdSuffix: getLogIdSuffix,
             apiGet: apiGet,
             apiPost: apiPost,
             pageExists: pageExists,
@@ -726,6 +732,7 @@ $(function () {
         // The module receives the shared helpers below and returns the core
         // function wrapped inside work().
         const { hideRevisions: hideRevisionsCore } = window.TenguRevdel.create({
+          getLogIdSuffix: getLogIdSuffix,
           apiPost: apiPost,
           withToolTag: withToolTag,
           formatApiError: formatApiError,
@@ -1961,7 +1968,8 @@ $(function () {
                   };
                   const protectResult = await apiPost(protectData);
                   addLog(
-                    `[Protect] Protected page: "${title}" · ${describeProtection(protectResult, protectData)}`,
+                    `[Protect] Protected page: "${title}" · ${describeProtection(protectResult, protectData)}` +
+                      getLogIdSuffix(protectResult, "protect"),
                   );
                   protectedMain++;
                   stats.protect++;
@@ -2229,11 +2237,7 @@ $(function () {
                   });
                   addLog(
                     `[Delete] Deleted page: "${title}"` +
-                      (deleteResult &&
-                      deleteResult.delete &&
-                      deleteResult.delete.logid
-                        ? ` (log ID ${deleteResult.delete.logid})`
-                        : ""),
+                      getLogIdSuffix(deleteResult, "delete"),
                   );
                   stats.delete++;
                   updateStatusDisplay();

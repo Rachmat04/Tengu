@@ -33,6 +33,7 @@
     const formatApiError = deps.formatApiError;
     const translateDurationId = deps.translateDurationId;
     const useIndonesian = deps.useIndonesian;
+    const getLogIdSuffix = deps.getLogIdSuffix;
 
     async function blockTarget(targetVal, config, run) {
       const addLog = run.addLog;
@@ -130,8 +131,11 @@
       }
 
       try {
-        await apiPost(data);
-        addLog(`[Block] Successfully blocked user "${targetVal}"`);
+        const blockResult = await apiPost(data);
+        addLog(
+          `[Block] Successfully blocked user "${targetVal}"` +
+            getLogIdSuffix(blockResult, "block"),
+        );
         onBlocked();
         blockSucceededThisTarget = true;
       } catch (e) {

@@ -33,6 +33,7 @@
       withToolTag,
       formatApiError,
       useIndonesian,
+      getLogIdSuffix,
     } = deps;
 
     async function moveToSandboxTarget(targetVal, config, callbacks) {
@@ -96,8 +97,11 @@
 
       let sandboxMoveSucceeded = false;
       try {
-        await apiPost(moveParams);
-        addLog(`[Move] Moved "${targetVal}" to "${config.moveSandboxDest}"`);
+        const sandboxMoveResult = await apiPost(moveParams);
+        addLog(
+          `[Move] Moved "${targetVal}" to "${config.moveSandboxDest}"` +
+            getLogIdSuffix(sandboxMoveResult, "move"),
+        );
         onMoved();
         sandboxMoveSucceeded = true;
       } catch (e) {

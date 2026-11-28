@@ -1,3 +1,12 @@
+## 2.281.0
+
+### Changed
+
+* Added a shared `getLogIdSuffix(result, moduleKey)` helper to `Tengu-dom.js`. It returns " (log ID N)" only when the API response contains a log ID, and an empty string otherwise.
+* **Delete pages** now uses the helper instead of its own inline check. The log line is unchanged.
+* **Block accounts**, **Unblock accounts**, **Undelete pages**, **Move pages** (both sub-modes), **Protect pages** (main protection step) and **Delete revisions** now show the log ID in their success line when the API response includes one.
+* Each line is written by the per-target log call, so the ID stays with the right target in multi-target runs. Failed operations log no ID.
+
 ## 2.280.0
 
 ### Changed

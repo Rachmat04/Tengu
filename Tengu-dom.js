@@ -27,6 +27,7 @@
  *   - withToolTag(text, tag)
  *   - translateDurationId(duration)
  *   - makeDisplaySection(title, icon)
+ *   - getLogIdSuffix(result, moduleKey)
  *
  * DEPENDENCIES:
  * Browser DOM APIs and styles defined in [[Pengguna:Rachmat04/Tengu.css]].
@@ -436,6 +437,19 @@
         );
       }
 
+      // Returns " (log ID N)" when an API response contains a log ID, or ""
+      // when it does not. moduleKey names the response object that holds
+      // the ID (for example "delete" for result.delete.logid). Nothing is
+      // generated or inferred when the ID is absent.
+      function getLogIdSuffix(result, moduleKey) {
+        const part = result && moduleKey ? result[moduleKey] : null;
+        const id = part && part.logid;
+        const valid =
+          (typeof id === "number" && id > 0) ||
+          (typeof id === "string" && id.trim() !== "");
+        return valid ? " (log ID " + id + ")" : "";
+      }
+
       // Creates a read-only collapsible section without an enable/disable checkbox.
       // Used by the user and page info panels to display log entries in an expandable container.
       function makeDisplaySection(title, icon) {
@@ -477,6 +491,7 @@
         withToolTag: withToolTag,
         translateDurationId: translateDurationId,
         makeDisplaySection: makeDisplaySection,
+        getLogIdSuffix: getLogIdSuffix,
       };
     },
   };

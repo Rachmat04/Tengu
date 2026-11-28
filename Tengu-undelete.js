@@ -31,6 +31,7 @@
     const withToolTag = deps.withToolTag;
     const formatApiError = deps.formatApiError;
     const useIndonesian = deps.useIndonesian;
+    const getLogIdSuffix = deps.getLogIdSuffix;
 
     // Restores a previously deleted page and, when enabled, notifies the
     // page's original creator on their talk page (unless they are the same
@@ -45,12 +46,15 @@
           : "Notification: Page restoration notice") + toolTag;
 
       try {
-        await apiPost({
+        const undeleteResult = await apiPost({
           action: "undelete",
           title: targetVal,
           reason: withToolTag(config.undeleteReason, toolTag),
         });
-        addLog(`[Undelete] Successfully restored page: "${targetVal}"`);
+        addLog(
+          `[Undelete] Successfully restored page: "${targetVal}"` +
+            getLogIdSuffix(undeleteResult, "undelete"),
+        );
         onUndeleted();
 
         if (config.notifyUndelete) {

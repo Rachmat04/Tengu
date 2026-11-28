@@ -30,6 +30,7 @@
     const withToolTag = deps.withToolTag;
     const formatApiError = deps.formatApiError;
     const useIndonesian = deps.useIndonesian;
+    const getLogIdSuffix = deps.getLogIdSuffix;
 
     async function unblockTarget(targetVal, config, hooks) {
       const addLog = hooks.addLog;
@@ -37,12 +38,15 @@
       const toolTag = hooks.toolTag;
 
       try {
-        await apiPost({
+        const unblockResult = await apiPost({
           action: "unblock",
           user: targetVal,
           reason: withToolTag(config.unblockReason, toolTag),
         });
-        addLog(`[Unblock] Successfully unblocked "${targetVal}"`);
+        addLog(
+          `[Unblock] Successfully unblocked "${targetVal}"` +
+            getLogIdSuffix(unblockResult, "unblock"),
+        );
         if (onUnblocked) onUnblocked();
 
         if (config.notifyUnblock) {

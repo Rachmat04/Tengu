@@ -33,6 +33,7 @@
     const withToolTag = deps.withToolTag;
     const formatApiError = deps.formatApiError;
     const useIndonesian = !!deps.useIndonesian;
+    const getLogIdSuffix = deps.getLogIdSuffix;
 
     // Executes the Move page sub-mode for targetVal.
     async function movePageTarget(targetVal, config, callbacks) {
@@ -105,7 +106,10 @@
       let movePageMoveSucceeded = false;
       try {
         const movePageMoveResult = await apiPost(moveParams);
-        addLog(`[Move] Moved "${targetVal}" to "${config.movePageDest}"`);
+        addLog(
+          `[Move] Moved "${targetVal}" to "${config.movePageDest}"` +
+            getLogIdSuffix(movePageMoveResult, "move"),
+        );
         if (onMoved) onMoved();
         movePageMoveSucceeded = true;
 
