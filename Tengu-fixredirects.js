@@ -61,6 +61,8 @@
       );
 
       let blContinue;
+      let foundLinks = 0;
+      let fetchFailed = false;
       do {
         if (isAborted()) break;
         const blParams = {
@@ -75,6 +77,7 @@
           const blData = await apiGet(blParams);
           blContinue = blData.continue && blData.continue.blcontinue;
           const links = (blData.query && blData.query.backlinks) || [];
+          foundLinks += links.length;
           for (const link of links) {
             if (isAborted()) break;
             const linkTitle = link.title;
@@ -143,9 +146,23 @@
             `[Fix redirects] Failed to fetch backlinks for "${sourceTitle}": ${formatApiError(e)}`,
             true,
           );
+          fetchFailed = true;
           break;
         }
       } while (blContinue && !isAborted());
+
+      if (!isAborted() && !fetchFailed) {
+        if (foundLinks === 0) {
+          addLog(
+            `[Fix redirects] No pages link to "${sourceTitle}"; nothing to update`,
+            "warn",
+          );
+        } else {
+          addLog(
+            `[Fix redirects] Finished: ${foundLinks} linking page${foundLinks !== 1 ? "s" : ""} checked for "${sourceTitle}"`,
+          );
+        }
+      }
     }
 
     return {

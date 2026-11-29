@@ -160,6 +160,9 @@
         if (!contribs.length && !isAborted()) {
           addLog("[Info] No contributions found within this timeframe");
         } else if (!isAborted()) {
+          addLog(
+            `[Info] Fetched ${contribs.length} contribution${contribs.length !== 1 ? "s" : ""} for "${targetVal}"`,
+          );
           for (const edit of contribs) {
             if (edit.new === "") {
               creation.push(edit.title);

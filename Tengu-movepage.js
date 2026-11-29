@@ -28,7 +28,13 @@
 
   function create(deps) {
     const apiGet = deps.apiGet;
-    const apiPost = deps.apiPost;
+    const apiPostBase = deps.apiPost;
+    // Keeps the latest write result so the log line that follows can show its log ID.
+    let lastApiResult = null;
+    const apiPost = async function (params) {
+      lastApiResult = await apiPostBase(params);
+      return lastApiResult;
+    };
     const pageExists = deps.pageExists;
     const withToolTag = deps.withToolTag;
     const formatApiError = deps.formatApiError;
@@ -91,7 +97,8 @@
                 toolTag,
             });
             addLog(
-              `[Move] Deleted existing destination page: "${config.movePageDest}"`,
+              `[Move] Deleted existing destination page: "${config.movePageDest}"` +
+                getLogIdSuffix(lastApiResult, "delete"),
             );
             if (onDeleted) onDeleted();
           }

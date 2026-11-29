@@ -28,13 +28,20 @@
   function create(deps) {
     const {
       apiGet,
-      apiPost,
+      apiPost: apiPostBase,
       pageExists,
       withToolTag,
       formatApiError,
       useIndonesian,
       getLogIdSuffix,
     } = deps;
+
+    // Keeps the latest write result so the log line that follows can show its log ID.
+    let lastApiResult = null;
+    const apiPost = async function (params) {
+      lastApiResult = await apiPostBase(params);
+      return lastApiResult;
+    };
 
     async function moveToSandboxTarget(targetVal, config, callbacks) {
       const {
@@ -83,7 +90,8 @@
                 toolTag,
             });
             addLog(
-              `[Move] Deleted existing destination page: "${config.moveSandboxDest}"`,
+              `[Move] Deleted existing destination page: "${config.moveSandboxDest}"` +
+                getLogIdSuffix(lastApiResult, "delete"),
             );
             onDeleted();
           }
@@ -152,7 +160,8 @@
                       toolTag,
                   });
                   addLog(
-                    `[Move] Deleted existing destination talk page: "${config.moveSandboxTalkDest}"`,
+                    `[Move] Deleted existing destination talk page: "${config.moveSandboxTalkDest}"` +
+                      getLogIdSuffix(lastApiResult, "delete"),
                   );
                   onDeleted();
                 }
@@ -187,7 +196,8 @@
               if (config.moveSandboxNoRedirect) talkMoveParams.noredirect = 1;
               await apiPost(talkMoveParams);
               addLog(
-                `[Move] Moved talk page "${sourceTalkTitle}" to "${config.moveSandboxTalkDest}"`,
+                `[Move] Moved talk page "${sourceTalkTitle}" to "${config.moveSandboxTalkDest}"` +
+                  getLogIdSuffix(lastApiResult, "move"),
               );
               onMoved();
             } else {
@@ -250,7 +260,10 @@
               if (config.moveSandboxNoRedirect) spMoveParams.noredirect = 1;
               try {
                 await apiPost(spMoveParams);
-                addLog(`[Move] Moved subpage "${sp.title}" to "${spDest}"`);
+                addLog(
+                  `[Move] Moved subpage "${sp.title}" to "${spDest}"` +
+                    getLogIdSuffix(lastApiResult, "move"),
+                );
                 onMoved();
               } catch (e) {
                 addLog(
@@ -291,7 +304,8 @@
                       spTalkMoveParams.noredirect = 1;
                     await apiPost(spTalkMoveParams);
                     addLog(
-                      `[Move] Moved subpage talk page "${spTalkTitle}" to "${spTalkDest}"`,
+                      `[Move] Moved subpage talk page "${spTalkTitle}" to "${spTalkDest}"` +
+                        getLogIdSuffix(lastApiResult, "move"),
                     );
                     onMoved();
                   } else {

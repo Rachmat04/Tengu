@@ -2,7 +2,7 @@
  * ============================================================================
  * Tengu — 天狗
  * All-in-one wiki moderation tool — Main script
- * Version 2.281.0
+ * Version 2.282.0
  * ============================================================================
  * PURPOSE:
  * An all-in-one moderation script for MediaWiki that streamlines user blocking,
@@ -384,6 +384,8 @@ $(function () {
         // ============================================================================
         const { apiGet, apiPost, apiRollback, pageExists } =
           window.TenguAPI.create();
+        // Unwrapped reference, used by work() to record the last write result.
+        const apiPostShared = apiPost;
 
         // Cached current-user rights and groups lookup (getUserRightsInfo) and
         // rollback-right check (hasRollbackRight). MOVED to [[Tengu-rights.js]].
@@ -654,6 +656,7 @@ $(function () {
         // helpers below and returns the core function wrapped inside work().
         const { moveAssociatedTalkPage: moveAssociatedTalkPageCore } =
           window.TenguMoveTalk.create({
+            getLogIdSuffix: getLogIdSuffix,
             apiGet: apiGet,
             apiPost: apiPost,
             formatApiError: formatApiError,
@@ -794,6 +797,15 @@ $(function () {
           // action runs.
           if (!(await ensureTenguAllowed(true))) return;
           let isAborted = false;
+          // Shadows the shared apiPost inside work() only. It keeps the most
+          // recent response, so a log line written straight after a write can
+          // include the log ID. Writes run one after another, so the stored
+          // result always belongs to the call just made.
+          let lastApiResult = null;
+          const apiPost = async function (params) {
+            lastApiResult = await apiPostShared(params);
+            return lastApiResult;
+          };
 
           // Resume state — carries phase-completion flags, processed-item sets, and
           // cached contribution data across abort/resume cycles. On a fresh run all
@@ -1772,6 +1784,27 @@ $(function () {
             }
 
             if (
+              (config.rollback || config.rd) &&
+              config.mode === "user" &&
+              !config.customSelection &&
+              !rs.rollbackLoopDone &&
+              !isAborted &&
+              !Object.keys(pageEdits).length
+            ) {
+              if (config.rollback) {
+                addLog(
+                  "[Rollback] No edited pages to revert: no edits were found for this target in the selected period",
+                  "warn",
+                );
+              }
+              if (config.rd) {
+                addLog(
+                  "[Revdel] No revisions to hide: no edited pages were found for this target in the selected period",
+                  "warn",
+                );
+              }
+            }
+            if (
               config.mode === "user" &&
               !rs.rollbackLoopDone &&
               !isAborted &&
@@ -2285,7 +2318,8 @@ $(function () {
                         ),
                       });
                       addLog(
-                        `[Protect] Protected deleted page against recreation: "${title}"`,
+                        `[Protect] Protected deleted page against recreation: "${title}"` +
+                          getLogIdSuffix(lastApiResult, "protect"),
                       );
                       stats.protect++;
                       updateStatusDisplay();
@@ -2363,7 +2397,8 @@ $(function () {
                             toolTag,
                         });
                         addLog(
-                          `[Delete] Deleted associated talk page: "${talkTitleForPage}"`,
+                          `[Delete] Deleted associated talk page: "${talkTitleForPage}"` +
+                            getLogIdSuffix(lastApiResult, "delete"),
                         );
                         stats.delete++;
                         updateStatusDisplay();
@@ -2411,7 +2446,8 @@ $(function () {
                             toolTag,
                         });
                         addLog(
-                          `[Delete] Deleted redirect to deleted talk page: "${rdPage.title}"`,
+                          `[Delete] Deleted redirect to deleted talk page: "${rdPage.title}"` +
+                            getLogIdSuffix(lastApiResult, "delete"),
                         );
                         stats.delete++;
                         updateStatusDisplay();
@@ -2460,7 +2496,8 @@ $(function () {
                             toolTag,
                         });
                         addLog(
-                          `[Delete] Deleted redirect to deleted page: "${rdPage.title}"`,
+                          `[Delete] Deleted redirect to deleted page: "${rdPage.title}"` +
+                            getLogIdSuffix(lastApiResult, "delete"),
                         );
                         stats.delete++;
                         updateStatusDisplay();
@@ -2513,7 +2550,8 @@ $(function () {
                             toolTag,
                         });
                         addLog(
-                          `[Delete] Deleted subpage of deleted page: "${sp.title}"`,
+                          `[Delete] Deleted subpage of deleted page: "${sp.title}"` +
+                            getLogIdSuffix(lastApiResult, "delete"),
                         );
                         stats.delete++;
                         updateStatusDisplay();
@@ -2555,7 +2593,8 @@ $(function () {
                                   toolTag,
                               });
                               addLog(
-                                `[Delete] Deleted associated talk page of subpage: "${spTalkTitle}"`,
+                                `[Delete] Deleted associated talk page of subpage: "${spTalkTitle}"` +
+                                  getLogIdSuffix(lastApiResult, "delete"),
                               );
                               stats.delete++;
                               updateStatusDisplay();
@@ -2599,7 +2638,8 @@ $(function () {
                                   toolTag,
                               });
                               addLog(
-                                `[Delete] Deleted redirect to deleted subpage: "${rdPage.title}"`,
+                                `[Delete] Deleted redirect to deleted subpage: "${rdPage.title}"` +
+                                  getLogIdSuffix(lastApiResult, "delete"),
                               );
                               stats.delete++;
                               updateStatusDisplay();
@@ -2777,6 +2817,16 @@ $(function () {
               config.mode === "page" &&
               !isAborted
             ) {
+              logOpStart(
+                "Protect",
+                "Protect pages against recreation",
+                targetVal,
+                [
+                  ["level", config.protectRecreationLevel],
+                  ["expiry", config.protectRecreationExpiry],
+                  ["reason", reasonOrNone(config.protectRecreationReason)],
+                ],
+              );
               try {
                 await apiPost({
                   action: "protect",
@@ -2793,7 +2843,8 @@ $(function () {
                     " (expiry: " +
                     config.protectRecreationExpiry +
                     ") · reason: " +
-                    reasonOrNone(config.protectRecreationReason),
+                    reasonOrNone(config.protectRecreationReason) +
+                    getLogIdSuffix(lastApiResult, "protect"),
                 );
                 stats.protect++;
                 updateStatusDisplay();
@@ -2817,6 +2868,17 @@ $(function () {
               !rs.secondProtectDone
             ) {
               const notifyQueueDeferred = new Map();
+              logOpStart(
+                "Protect",
+                "Protect deleted pages against recreation",
+                targetVal,
+                [
+                  ["pages", pagesToProtectAfterDel.size],
+                  ["level", config.protectEdit],
+                  ["expiry", config.protectExpiry],
+                  ["reason", reasonOrNone(config.protectReason)],
+                ],
+              );
               for (const title of pagesToProtectAfterDel) {
                 if (isAborted) break;
                 if (!deletedTitles.includes(title)) {
@@ -2838,7 +2900,8 @@ $(function () {
                     reason: withToolTag(config.protectReason, toolTag),
                   });
                   addLog(
-                    `[Protect] Protected deleted page against recreation: "${title}"`,
+                    `[Protect] Protected deleted page against recreation: "${title}"` +
+                      getLogIdSuffix(lastApiResult, "protect"),
                   );
                   stats.protect++;
                   updateStatusDisplay();

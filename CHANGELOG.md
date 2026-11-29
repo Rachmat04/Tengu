@@ -1,3 +1,20 @@
+## 2.282.0
+
+### Changed
+
+* Added the log ID to the success line of secondary deletions in **Delete pages** (talk page, redirects, subpages, subpage talk pages and subpage redirects), and to the destination-page and talk-page deletions and moves in both **Move pages** sub-modes, including sandbox subpage moves.
+* Added the log ID to the success line of **Protect pages against recreation**, both when run on its own and after deletion.
+* Added a "Started" line for **Protect pages against recreation** (page mode) and for the deferred protection pass after deletion.
+* **Roll back edits** and **Delete revisions** now log a warning when the target has no edits in the selected period, instead of ending silently.
+* The contribution fetch now logs how many contributions were found.
+* **Fix redirects** now logs a final count, or a warning when no page links to the target.
+
+### Notes
+
+* Log IDs are read from `delete.logid`, `move.logid` and `protect.logid`, the same keys already used for the main steps.
+* Talk-page protection, pending changes protection and link-removal edits still have no log ID.
+* Tengu has no user-rights change operation, so none was added to the log.
+
 ## 2.281.0
 
 ### Changed

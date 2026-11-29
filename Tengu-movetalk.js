@@ -26,7 +26,14 @@
 
   function create(deps) {
     const apiGet = deps.apiGet;
-    const apiPost = deps.apiPost;
+    const apiPostBase = deps.apiPost;
+    const getLogIdSuffix = deps.getLogIdSuffix;
+    // Keeps the latest write result so the log line that follows can show its log ID.
+    let lastApiResult = null;
+    const apiPost = async function (params) {
+      lastApiResult = await apiPostBase(params);
+      return lastApiResult;
+    };
     const formatApiError = deps.formatApiError;
     const useIndonesian = !!deps.useIndonesian;
 
@@ -85,7 +92,8 @@
                   toolTag,
               });
               addLog(
-                `[Move] Deleted existing destination talk page: "${destTalkTitle}"`,
+                `[Move] Deleted existing destination talk page: "${destTalkTitle}"` +
+                  getLogIdSuffix(lastApiResult, "delete"),
               );
               if (onDeleted) onDeleted();
             }
@@ -121,7 +129,8 @@
           if (config.movePageSubpages) talkMoveParams.movesubpages = 1;
           const talkMoveResult = await apiPost(talkMoveParams);
           addLog(
-            `[Move] Moved talk page "${sourceTalkTitle}" to "${destTalkTitle}"`,
+            `[Move] Moved talk page "${sourceTalkTitle}" to "${destTalkTitle}"` +
+              getLogIdSuffix(talkMoveResult, "move"),
           );
           if (onMoved) onMoved();
           if (config.movePageSubpages) {
