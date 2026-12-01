@@ -2,7 +2,7 @@
  * ============================================================================
  * Tengu — 天狗
  * All-in-one wiki moderation tool — Main script
- * Version 2.282.0
+ * Version 2.283.0
  * ============================================================================
  * PURPOSE:
  * An all-in-one moderation script for MediaWiki that streamlines user blocking,
@@ -10,8 +10,12 @@
  *
  * CONSUMER AND EXPOSED INTERFACE:
  * Loaded by users through mw.loader.load() (see README.md). Exposes no
- * global interface. Loads Tengu.css and the Tengu-*.js modules in sequence,
- * then registers the "⛩️ Tengu" portlet link.
+ * global interface. Loads Tengu.css, then the Tengu-*.js modules in two
+ * groups. Group 1 (reasons, dom, api, dialog, revert, emergency, rights and
+ * diffinfo) loads first and drives the inline actions on history,
+ * contributions and diff pages, and the portlet link. Group 2 (every other
+ * module) loads on click, on hover or focus of the portlet link, or during
+ * idle time.
  *
  * DEPENDENCIES:
  * MediaWiki ResourceLoader modules "mediawiki.util" and "mediawiki.api", and
@@ -33,281 +37,266 @@ $(function () {
     "text/css",
   );
   mw.loader.using(["mediawiki.util", "mediawiki.api"], function () {
-    mw.loader
-      .getScript(
-        "https://id.wikipedia.org/w/index.php?title=Pengguna:Rachmat04/Tengu-reasons.js&action=raw&ctype=text/javascript",
-      )
-      .then(function () {
-        return mw.loader.getScript(
-          "https://id.wikipedia.org/w/index.php?title=Pengguna:Rachmat04/Tengu-warn.js&action=raw&ctype=text/javascript",
-        );
-      })
-      .then(function () {
-        return mw.loader.getScript(
-          "https://id.wikipedia.org/w/index.php?title=Pengguna:Rachmat04/Tengu-packages.js&action=raw&ctype=text/javascript",
-        );
-      })
-      .then(function () {
-        return mw.loader.getScript(
-          "https://id.wikipedia.org/w/index.php?title=Pengguna:Rachmat04/Tengu-admins.js&action=raw&ctype=text/javascript",
-        );
-      })
-      .then(function () {
-        return mw.loader.getScript(
-          "https://id.wikipedia.org/w/index.php?title=Pengguna:Rachmat04/Tengu-export.js&action=raw&ctype=text/javascript",
-        );
-      })
-      .then(function () {
-        return mw.loader.getScript(
-          "https://id.wikipedia.org/w/index.php?title=Pengguna:Rachmat04/Tengu-merge.js&action=raw&ctype=text/javascript",
-        );
-      })
-      .then(function () {
-        return mw.loader.getScript(
-          "https://id.wikipedia.org/w/index.php?title=Pengguna:Rachmat04/Tengu-diffinfo.js&action=raw&ctype=text/javascript",
-        );
-      })
-      .then(function () {
-        return mw.loader.getScript(
-          "https://id.wikipedia.org/w/index.php?title=Pengguna:Rachmat04/Tengu-userinfo.js&action=raw&ctype=text/javascript",
-        );
-      })
-      .then(function () {
-        return mw.loader.getScript(
-          "https://id.wikipedia.org/w/index.php?title=Pengguna:Rachmat04/Tengu-pageinfo.js&action=raw&ctype=text/javascript",
-        );
-      })
-      .then(function () {
-        return mw.loader.getScript(
-          "https://id.wikipedia.org/w/index.php?title=Pengguna:Rachmat04/Tengu-picker.js&action=raw&ctype=text/javascript",
-        );
-      })
-      .then(function () {
-        return mw.loader.getScript(
-          "https://id.wikipedia.org/w/index.php?title=Pengguna:Rachmat04/Tengu-case.js&action=raw&ctype=text/javascript",
-        );
-      })
-      .then(function () {
-        return mw.loader.getScript(
-          "https://id.wikipedia.org/w/index.php?title=Pengguna:Rachmat04/Tengu-emergency.js&action=raw&ctype=text/javascript",
-        );
-      })
-      .then(function () {
-        return mw.loader.getScript(
-          "https://id.wikipedia.org/w/index.php?title=Pengguna:Rachmat04/Tengu-linkfix.js&action=raw&ctype=text/javascript",
-        );
-      })
-      .then(function () {
-        return mw.loader.getScript(
-          "https://id.wikipedia.org/w/index.php?title=Pengguna:Rachmat04/Tengu-reports.js&action=raw&ctype=text/javascript",
-        );
-      })
-      .then(function () {
-        return mw.loader.getScript(
-          "https://id.wikipedia.org/w/index.php?title=Pengguna:Rachmat04/Tengu-siteinfo.js&action=raw&ctype=text/javascript",
-        );
-      })
-      .then(function () {
-        return mw.loader.getScript(
-          "https://id.wikipedia.org/w/index.php?title=Pengguna:Rachmat04/Tengu-gshosts.js&action=raw&ctype=text/javascript",
-        );
-      })
-      .then(function () {
-        return mw.loader.getScript(
-          "https://id.wikipedia.org/w/index.php?title=Pengguna:Rachmat04/Tengu-dom.js&action=raw&ctype=text/javascript",
-        );
-      })
-      .then(function () {
-        return mw.loader.getScript(
-          "https://id.wikipedia.org/w/index.php?title=Pengguna:Rachmat04/Tengu-api.js&action=raw&ctype=text/javascript",
-        );
-      })
-      .then(function () {
-        return mw.loader.getScript(
-          "https://id.wikipedia.org/w/index.php?title=Pengguna:Rachmat04/Tengu-dialog.js&action=raw&ctype=text/javascript",
-        );
-      })
-      .then(function () {
-        return mw.loader.getScript(
-          "https://id.wikipedia.org/w/index.php?title=Pengguna:Rachmat04/Tengu-revert.js&action=raw&ctype=text/javascript",
-        );
-      })
-      .then(function () {
-        return mw.loader.getScript(
-          "https://id.wikipedia.org/w/index.php?title=Pengguna:Rachmat04/Tengu-wikitext.js&action=raw&ctype=text/javascript",
-        );
-      })
-      .then(function () {
-        return mw.loader.getScript(
-          "https://id.wikipedia.org/w/index.php?title=Pengguna:Rachmat04/Tengu-destcheck.js&action=raw&ctype=text/javascript",
-        );
-      })
-      .then(function () {
-        return mw.loader.getScript(
-          "https://id.wikipedia.org/w/index.php?title=Pengguna:Rachmat04/Tengu-rights.js&action=raw&ctype=text/javascript",
-        );
-      })
-      .then(function () {
-        return mw.loader.getScript(
-          "https://id.wikipedia.org/w/index.php?title=Pengguna:Rachmat04/Tengu-category.js&action=raw&ctype=text/javascript",
-        );
-      })
-      .then(function () {
-        return mw.loader.getScript(
-          "https://id.wikipedia.org/w/index.php?title=Pengguna:Rachmat04/Tengu-redirects.js&action=raw&ctype=text/javascript",
-        );
-      })
-      .then(function () {
-        return mw.loader.getScript(
-          "https://id.wikipedia.org/w/index.php?title=Pengguna:Rachmat04/Tengu-subpages.js&action=raw&ctype=text/javascript",
-        );
-      })
-      .then(function () {
-        return mw.loader.getScript(
-          "https://id.wikipedia.org/w/index.php?title=Pengguna:Rachmat04/Tengu-protect.js&action=raw&ctype=text/javascript",
-        );
-      })
-      .then(function () {
-        return mw.loader.getScript(
-          "https://id.wikipedia.org/w/index.php?title=Pengguna:Rachmat04/Tengu-summary.js&action=raw&ctype=text/javascript",
-        );
-      })
-      .then(function () {
-        return mw.loader.getScript(
-          "https://id.wikipedia.org/w/index.php?title=Pengguna:Rachmat04/Tengu-gsline.js&action=raw&ctype=text/javascript",
-        );
-      })
-      .then(function () {
-        return mw.loader.getScript(
-          "https://id.wikipedia.org/w/index.php?title=Pengguna:Rachmat04/Tengu-unblock.js&action=raw&ctype=text/javascript",
-        );
-      })
-      .then(function () {
-        return mw.loader.getScript(
-          "https://id.wikipedia.org/w/index.php?title=Pengguna:Rachmat04/Tengu-undelete.js&action=raw&ctype=text/javascript",
-        );
-      })
-      .then(function () {
-        return mw.loader.getScript(
-          "https://id.wikipedia.org/w/index.php?title=Pengguna:Rachmat04/Tengu-warnuser.js&action=raw&ctype=text/javascript",
-        );
-      })
-      .then(function () {
-        return mw.loader.getScript(
-          "https://id.wikipedia.org/w/index.php?title=Pengguna:Rachmat04/Tengu-block.js&action=raw&ctype=text/javascript",
-        );
-      })
-      .then(function () {
-        return mw.loader.getScript(
-          "https://id.wikipedia.org/w/index.php?title=Pengguna:Rachmat04/Tengu-gsreport.js&action=raw&ctype=text/javascript",
-        );
-      })
-      .then(function () {
-        return mw.loader.getScript(
-          "https://id.wikipedia.org/w/index.php?title=Pengguna:Rachmat04/Tengu-srgreport.js&action=raw&ctype=text/javascript",
-        );
-      })
-      .then(function () {
-        return mw.loader.getScript(
-          "https://id.wikipedia.org/w/index.php?title=Pengguna:Rachmat04/Tengu-mergeexec.js&action=raw&ctype=text/javascript",
-        );
-      })
-      .then(function () {
-        return mw.loader.getScript(
-          "https://id.wikipedia.org/w/index.php?title=Pengguna:Rachmat04/Tengu-permrequest.js&action=raw&ctype=text/javascript",
-        );
-      })
-      .then(function () {
-        return mw.loader.getScript(
-          "https://id.wikipedia.org/w/index.php?title=Pengguna:Rachmat04/Tengu-movetalk.js&action=raw&ctype=text/javascript",
-        );
-      })
-      .then(function () {
-        return mw.loader.getScript(
-          "https://id.wikipedia.org/w/index.php?title=Pengguna:Rachmat04/Tengu-movepage.js&action=raw&ctype=text/javascript",
-        );
-      })
-      .then(function () {
-        return mw.loader.getScript(
-          "https://id.wikipedia.org/w/index.php?title=Pengguna:Rachmat04/Tengu-movesandbox.js&action=raw&ctype=text/javascript",
-        );
-      })
-      .then(function () {
-        return mw.loader.getScript(
-          "https://id.wikipedia.org/w/index.php?title=Pengguna:Rachmat04/Tengu-fixredirects.js&action=raw&ctype=text/javascript",
-        );
-      })
-      .then(function () {
-        return mw.loader.getScript(
-          "https://id.wikipedia.org/w/index.php?title=Pengguna:Rachmat04/Tengu-contribs.js&action=raw&ctype=text/javascript",
-        );
-      })
-      .then(function () {
-        return mw.loader.getScript(
-          "https://id.wikipedia.org/w/index.php?title=Pengguna:Rachmat04/Tengu-mediainfo.js&action=raw&ctype=text/javascript",
-        );
-      })
-      .then(function () {
-        return mw.loader.getScript(
-          "https://id.wikipedia.org/w/index.php?title=Pengguna:Rachmat04/Tengu-rollback.js&action=raw&ctype=text/javascript",
-        );
-      })
-      .then(function () {
-        return mw.loader.getScript(
-          "https://id.wikipedia.org/w/index.php?title=Pengguna:Rachmat04/Tengu-revdel.js&action=raw&ctype=text/javascript",
-        );
-      })
-      .then(function () {
-        return mw.loader.getScript(
-          "https://id.wikipedia.org/w/index.php?title=Pengguna:Rachmat04/Tengu-notifyrollback.js&action=raw&ctype=text/javascript",
-        );
-      })
-      .then(function () {
-        return mw.loader.getScript(
-          "https://id.wikipedia.org/w/index.php?title=Pengguna:Rachmat04/Tengu-stabilize.js&action=raw&ctype=text/javascript",
-        );
-      })
-      .then(function () {
-        const INDONESIAN_LANGS = new Set([
-          "id",
-          "ace",
-          "ban",
-          "bjn",
-          "map-bms",
-          "bbc",
-          "bew",
-          "bug",
-          "gor",
-          "jv",
-          "kge",
-          "mad",
-          "btm",
-          "min",
-          "nia",
-          "su",
-        ]);
-        const useIndonesian = INDONESIAN_LANGS.has(
-          mw.config.get("wgContentLanguage"),
-        );
+    // Scripts load in two groups.
+    //
+    // Group 1 is needed straight away: the inline rollback, undo and restore
+    // actions on history, contributions and diff pages, the diff information
+    // line, and the portlet link. It is loaded first, in parallel.
+    //
+    // Group 2 holds every other module (the main dialogue and everything it
+    // uses). It is loaded on click, on hover or focus of the portlet link, or
+    // during idle time, whichever comes first. See loadFullTool() below.
+    //
+    // Each module only assigns a global (window.TenguX) when loaded and has no
+    // load-time dependency on another module, so the files within a group can
+    // be requested in parallel. Modules are used only after the whole group
+    // has loaded.
+    const TENGU_SCRIPT_BASE =
+      "https://id.wikipedia.org/w/index.php?title=Pengguna:Rachmat04/";
+    const TENGU_SCRIPT_SUFFIX = "&action=raw&ctype=text/javascript";
+    const loadTenguScripts = function (names) {
+      return Promise.all(
+        names.map(function (name) {
+          return mw.loader.getScript(
+            TENGU_SCRIPT_BASE + name + TENGU_SCRIPT_SUFFIX,
+          );
+        }),
+      );
+    };
 
-        const tenguReasonsObj = window.TenguReasons.get(useIndonesian);
-        const ROLLBACK_REASONS = tenguReasonsObj.ROLLBACK_REASONS;
-        const BLOCK_REASONS = tenguReasonsObj.BLOCK_REASONS;
-        const PAGE_DELETE_REASONS = tenguReasonsObj.PAGE_DELETE_REASONS;
-        const PROTECTION_REASONS = tenguReasonsObj.PROTECTION_REASONS;
-        const REVDEL_REASONS = tenguReasonsObj.REVDEL_REASONS;
-        const UNDELETE_REASONS = tenguReasonsObj.UNDELETE_REASONS;
-        const UNBLOCK_REASONS = tenguReasonsObj.UNBLOCK_REASONS;
-        const PROTECT_RECREATION_REASONS =
-          tenguReasonsObj.PROTECT_RECREATION_REASONS;
-        const MOVE_TO_SANDBOX_REASONS = tenguReasonsObj.MOVE_TO_SANDBOX_REASONS;
-        const MOVE_REASONS = tenguReasonsObj.MOVE_REASONS;
-        const GLOBAL_SYSOPS_REPORT_REASONS =
-          tenguReasonsObj.GLOBAL_SYSOPS_REPORT_REASONS;
-        const SRG_REPORT_REASONS = tenguReasonsObj.SRG_REPORT_REASONS;
-        const FIXREDIRECTS_REASONS = tenguReasonsObj.FIXREDIRECTS_REASONS;
-        const MERGE_REASONS = tenguReasonsObj.MERGE_REASONS;
+    const GROUP1_SCRIPTS = [
+      "Tengu-reasons.js",
+      "Tengu-dom.js",
+      "Tengu-api.js",
+      "Tengu-dialog.js",
+      "Tengu-revert.js",
+      "Tengu-emergency.js",
+      "Tengu-rights.js",
+      "Tengu-diffinfo.js",
+    ];
 
+    const GROUP2_SCRIPTS = [
+      "Tengu-warn.js",
+      "Tengu-packages.js",
+      "Tengu-admins.js",
+      "Tengu-export.js",
+      "Tengu-merge.js",
+      "Tengu-userinfo.js",
+      "Tengu-pageinfo.js",
+      "Tengu-picker.js",
+      "Tengu-case.js",
+      "Tengu-linkfix.js",
+      "Tengu-reports.js",
+      "Tengu-siteinfo.js",
+      "Tengu-gshosts.js",
+      "Tengu-wikitext.js",
+      "Tengu-destcheck.js",
+      "Tengu-category.js",
+      "Tengu-redirects.js",
+      "Tengu-subpages.js",
+      "Tengu-protect.js",
+      "Tengu-summary.js",
+      "Tengu-gsline.js",
+      "Tengu-unblock.js",
+      "Tengu-undelete.js",
+      "Tengu-warnuser.js",
+      "Tengu-block.js",
+      "Tengu-gsreport.js",
+      "Tengu-srgreport.js",
+      "Tengu-mergeexec.js",
+      "Tengu-permrequest.js",
+      "Tengu-movetalk.js",
+      "Tengu-movepage.js",
+      "Tengu-movesandbox.js",
+      "Tengu-fixredirects.js",
+      "Tengu-contribs.js",
+      "Tengu-mediainfo.js",
+      "Tengu-rollback.js",
+      "Tengu-revdel.js",
+      "Tengu-notifyrollback.js",
+      "Tengu-stabilize.js",
+    ];
+
+    // Loads Group 2 once. A failed load is cleared, so the next call retries.
+    let group2ScriptsPromise = null;
+    const loadGroup2Scripts = function () {
+      if (!group2ScriptsPromise) {
+        group2ScriptsPromise = loadTenguScripts(GROUP2_SCRIPTS).catch(
+          function (err) {
+            group2ScriptsPromise = null;
+            throw err;
+          },
+        );
+      }
+      return group2ScriptsPromise;
+    };
+
+    loadTenguScripts(GROUP1_SCRIPTS).then(function () {
+      const INDONESIAN_LANGS = new Set([
+        "id",
+        "ace",
+        "ban",
+        "bjn",
+        "map-bms",
+        "bbc",
+        "bew",
+        "bug",
+        "gor",
+        "jv",
+        "kge",
+        "mad",
+        "btm",
+        "min",
+        "nia",
+        "su",
+      ]);
+      const useIndonesian = INDONESIAN_LANGS.has(
+        mw.config.get("wgContentLanguage"),
+      );
+
+      const tenguReasonsObj = window.TenguReasons.get(useIndonesian);
+      const ROLLBACK_REASONS = tenguReasonsObj.ROLLBACK_REASONS;
+      const BLOCK_REASONS = tenguReasonsObj.BLOCK_REASONS;
+      const PAGE_DELETE_REASONS = tenguReasonsObj.PAGE_DELETE_REASONS;
+      const PROTECTION_REASONS = tenguReasonsObj.PROTECTION_REASONS;
+      const REVDEL_REASONS = tenguReasonsObj.REVDEL_REASONS;
+      const UNDELETE_REASONS = tenguReasonsObj.UNDELETE_REASONS;
+      const UNBLOCK_REASONS = tenguReasonsObj.UNBLOCK_REASONS;
+      const PROTECT_RECREATION_REASONS =
+        tenguReasonsObj.PROTECT_RECREATION_REASONS;
+      const MOVE_TO_SANDBOX_REASONS = tenguReasonsObj.MOVE_TO_SANDBOX_REASONS;
+      const MOVE_REASONS = tenguReasonsObj.MOVE_REASONS;
+      const GLOBAL_SYSOPS_REPORT_REASONS =
+        tenguReasonsObj.GLOBAL_SYSOPS_REPORT_REASONS;
+      const SRG_REPORT_REASONS = tenguReasonsObj.SRG_REPORT_REASONS;
+      const FIXREDIRECTS_REASONS = tenguReasonsObj.FIXREDIRECTS_REASONS;
+      const MERGE_REASONS = tenguReasonsObj.MERGE_REASONS;
+
+      // The warning messages and packages are Group 2 modules. They are read
+      // inside setupFullTool() (see Section 05), after Group 2 has loaded.
+
+      // ============================================================================
+      // [Section 00] State
+      // Stores runtime configurations and dialogue initialisation flags.
+      // ============================================================================
+      let config = {};
+      let inited = false;
+      // Stores progress state when the user aborts a run so work() can resume
+      // from where it stopped without repeating completed steps.
+      let resumeState = null;
+
+      // ============================================================================
+      // [Section 01] Stylesheet
+      // The CSS components were moved to an external file, [[Pengguna:Rachmat04/Tengu.css]],
+      // to allow easier maintenance and quicker iteration without needing to edit the main script.
+      // ============================================================================
+
+      // ============================================================================
+      // [Section 02 & 03] Overlay stack, theme state, and dialogue builder
+      // MOVED to [[Tengu-dialog.js]]. The module has no dependencies on Tengu.js
+      // internals, so the factory takes no arguments. The helper names are
+      // unchanged, so every call site is unchanged.
+      // ============================================================================
+      const { getTheme, setTheme, createDialog } = window.TenguDialog.create();
+
+      // ============================================================================
+      // [Section 04] DOM helpers
+      // MOVED to [[Tengu-dom.js]]. The module has no dependencies on Tengu.js
+      // internals, so the factory takes no arguments. The helper names are
+      // unchanged, so every call site is unchanged.
+      // ============================================================================
+      const {
+        makeRow,
+        makeSelect,
+        wrapSelect,
+        makeFilteredSelect,
+        makeCheckboxCombobox,
+        makeInput,
+        makeCheckbox,
+        makeBtn,
+        makeSection,
+        showNotification,
+        clearInputError,
+        formatApiError,
+        withToolTag,
+        translateDurationId,
+        makeDisplaySection,
+        getLogIdSuffix,
+      } = window.TenguDOM.create();
+
+      // The ✨ "Fix links in reason" helpers were MOVED to
+      // [[Tengu-linkfix.js]]. The module has no dependencies on Tengu.js, so
+      // the factory takes no arguments. Only deriveInterwikiPrefix() and
+      // wrapReasonInputWithLinkFix() are used here. correctReasonLinks() and
+      // makeLinkFixButton() are used only inside the module, so they are not
+      // destructured.
+      // deriveInterwikiPrefix() and wrapReasonInputWithLinkFix() are created
+      // inside setupFullTool() (see Section 05), after Group 2 has loaded.
+
+      // ============================================================================
+      // [Section 05] Shared API instance and promisified wrappers
+      // MOVED to [[Tengu-api.js]]. The module has no dependencies on Tengu.js
+      // internals, so the factory takes no arguments. The names are unchanged,
+      // so every call site is unchanged. The module also returns the shared
+      // mw.Api instance (api), which Tengu.js does not use, so it is not
+      // destructured.
+      // ============================================================================
+      const { apiGet, apiPost, apiRollback, pageExists } =
+        window.TenguAPI.create();
+      // Unwrapped reference, used by work() to record the last write result.
+      const apiPostShared = apiPost;
+
+      // Cached current-user rights and groups lookup (getUserRightsInfo) and
+      // rollback-right check (hasRollbackRight). MOVED to [[Tengu-rights.js]].
+      // The module receives apiGet and returns the names below, which are
+      // unchanged, so the call sites in init() (Section 09) and in Section 09b
+      // are unchanged.
+      const { getUserRightsInfo, hasRollbackRight } = window.TenguRights.create(
+        { apiGet: apiGet },
+      );
+
+      // Emergency lockdown. MOVED to [[Tengu-emergency.js]]. The module
+      // receives createDialog and makeBtn and returns the names below, which
+      // are unchanged, so the call sites in work(), runQuickRevert(), init(),
+      // insertInlineRevisionActions() and the portlet code are unchanged.
+      const {
+        LOCKDOWN_MAINTAINER,
+        getLockdownState,
+        lockdownPermits,
+        ensureTenguAllowed,
+      } = window.TenguEmergency.create({
+        createDialog: createDialog,
+        makeBtn: makeBtn,
+      });
+
+      // Revert helpers (edit summary builder, SHA-1 content comparison,
+      // current-revision lookup, and the rollback-fallback revision range
+      // lookup). MOVED to [[Tengu-revert.js]]. The module receives apiGet
+      // and useIndonesian and returns the names below, which are
+      // unchanged, so every call site in work() and in Section 09b is
+      // unchanged.
+      const {
+        buildQuickRevertSummaryText,
+        revisionsContentIdentical,
+        fetchCurrentRevisionId,
+        findRollbackFallbackRevisions,
+      } = window.TenguRevert.create({
+        apiGet: apiGet,
+        useIndonesian: useIndonesian,
+      });
+
+      // pageExists() was MOVED to [[Tengu-api.js]] (see the destructuring
+      // call at the top of this section).
+
+      // ============================================================================
+      // Group 2 setup
+      // Everything from here to the end of init() depends on Group 2 modules.
+      // It runs once, after the Group 2 scripts have loaded (see
+      // loadFullTool() below). The Group 1 helpers above stay in the outer
+      // scope, so the inline actions and the portlet link work without it.
+      // The block is not re-indented; run Prettier to tidy it.
+      // ============================================================================
+      const setupFullTool = function () {
         const tenguWarnObj = window.TenguWarn.get(useIndonesian);
         const WARN_MESSAGES = tenguWarnObj.WARN_MESSAGES;
         const tenguPackagesObj = window.TenguPackages.get(useIndonesian);
@@ -315,118 +304,9 @@ $(function () {
         const NATIVE_PRESETS = tenguPackagesObj.NATIVE_PRESETS;
         const PAGE_NATIVE_PRESETS = tenguPackagesObj.PAGE_NATIVE_PRESETS;
 
-        // ============================================================================
-        // [Section 00] State
-        // Stores runtime configurations and dialogue initialisation flags.
-        // ============================================================================
-        let config = {};
-        let inited = false;
-        // Stores progress state when the user aborts a run so work() can resume
-        // from where it stopped without repeating completed steps.
-        let resumeState = null;
-
-        // ============================================================================
-        // [Section 01] Stylesheet
-        // The CSS components were moved to an external file, [[Pengguna:Rachmat04/Tengu.css]],
-        // to allow easier maintenance and quicker iteration without needing to edit the main script.
-        // ============================================================================
-
-        // ============================================================================
-        // [Section 02 & 03] Overlay stack, theme state, and dialogue builder
-        // MOVED to [[Tengu-dialog.js]]. The module has no dependencies on Tengu.js
-        // internals, so the factory takes no arguments. The helper names are
-        // unchanged, so every call site is unchanged.
-        // ============================================================================
-        const { getTheme, setTheme, createDialog } =
-          window.TenguDialog.create();
-
-        // ============================================================================
-        // [Section 04] DOM helpers
-        // MOVED to [[Tengu-dom.js]]. The module has no dependencies on Tengu.js
-        // internals, so the factory takes no arguments. The helper names are
-        // unchanged, so every call site is unchanged.
-        // ============================================================================
-        const {
-          makeRow,
-          makeSelect,
-          wrapSelect,
-          makeFilteredSelect,
-          makeCheckboxCombobox,
-          makeInput,
-          makeCheckbox,
-          makeBtn,
-          makeSection,
-          showNotification,
-          clearInputError,
-          formatApiError,
-          withToolTag,
-          translateDurationId,
-          makeDisplaySection,
-          getLogIdSuffix,
-        } = window.TenguDOM.create();
-
-        // The ✨ "Fix links in reason" helpers were MOVED to
-        // [[Tengu-linkfix.js]]. The module has no dependencies on Tengu.js, so
-        // the factory takes no arguments. Only deriveInterwikiPrefix() and
-        // wrapReasonInputWithLinkFix() are used here. correctReasonLinks() and
-        // makeLinkFixButton() are used only inside the module, so they are not
-        // destructured.
+        // The ✨ "Fix links in reason" helpers. Moved here from Section 04.
         const { deriveInterwikiPrefix, wrapReasonInputWithLinkFix } =
           window.TenguLinkFix.create();
-
-        // ============================================================================
-        // [Section 05] Shared API instance and promisified wrappers
-        // MOVED to [[Tengu-api.js]]. The module has no dependencies on Tengu.js
-        // internals, so the factory takes no arguments. The names are unchanged,
-        // so every call site is unchanged. The module also returns the shared
-        // mw.Api instance (api), which Tengu.js does not use, so it is not
-        // destructured.
-        // ============================================================================
-        const { apiGet, apiPost, apiRollback, pageExists } =
-          window.TenguAPI.create();
-        // Unwrapped reference, used by work() to record the last write result.
-        const apiPostShared = apiPost;
-
-        // Cached current-user rights and groups lookup (getUserRightsInfo) and
-        // rollback-right check (hasRollbackRight). MOVED to [[Tengu-rights.js]].
-        // The module receives apiGet and returns the names below, which are
-        // unchanged, so the call sites in init() (Section 09) and in Section 09b
-        // are unchanged.
-        const { getUserRightsInfo, hasRollbackRight } =
-          window.TenguRights.create({ apiGet: apiGet });
-
-        // Emergency lockdown. MOVED to [[Tengu-emergency.js]]. The module
-        // receives createDialog and makeBtn and returns the names below, which
-        // are unchanged, so the call sites in work(), runQuickRevert(), init(),
-        // insertInlineRevisionActions() and the portlet code are unchanged.
-        const {
-          LOCKDOWN_MAINTAINER,
-          getLockdownState,
-          lockdownPermits,
-          ensureTenguAllowed,
-        } = window.TenguEmergency.create({
-          createDialog: createDialog,
-          makeBtn: makeBtn,
-        });
-
-        // Revert helpers (edit summary builder, SHA-1 content comparison,
-        // current-revision lookup, and the rollback-fallback revision range
-        // lookup). MOVED to [[Tengu-revert.js]]. The module receives apiGet
-        // and useIndonesian and returns the names below, which are
-        // unchanged, so every call site in work() and in Section 09b is
-        // unchanged.
-        const {
-          buildQuickRevertSummaryText,
-          revisionsContentIdentical,
-          fetchCurrentRevisionId,
-          findRollbackFallbackRevisions,
-        } = window.TenguRevert.create({
-          apiGet: apiGet,
-          useIndonesian: useIndonesian,
-        });
-
-        // pageExists() was MOVED to [[Tengu-api.js]] (see the destructuring
-        // call at the top of this section).
 
         // Cached site information lookups (redirect magic words, File
         // namespace aliases, Category namespace ID and aliases). MOVED to
@@ -10791,1051 +10671,1088 @@ $(function () {
           inputTarget.focus();
         };
 
-        // ============================================================================
-        // [Section 09b] Inline revision actions (history, contributions &
-        // diff pages)
-        // Injects "⛩️ rollback" and "⛩️ restore this revision" links at the end
-        // of each revision row on page history (action=history) and user
-        // contributions (Special:Contributions / Special:IPContributions,
-        // including IP and temporary account contribution pages), and a
-        // "⛩️ rollback" and/or "⛩️ restore this revision" links on diff
-        // pages (comparing two revisions). Reuses the same
-        // apiRollback()/apiPost() calls, edit-summary wording
-        // (buildQuickRevertSummaryText()), and a confirmation dialogue
-        // matching the style already used elsewhere in Tengu (e.g. the
-        // self-block confirmation).
-        // On contributions pages, "restore this revision" is never shown,
-        // and "rollback" is shown only where the row's revision is still
-        // its page's current one. Rather than reading the page title out
-        // of the DOM and re-querying it separately (the previous approach,
-        // which was prone to title-normalisation mismatches — see the
-        // v2.126.0 changelog entry), current status is resolved up front
-        // via a single list=usercontribs API call with ucshow=top, which
-        // returns exactly the contributions that are still each page's
-        // top revision. Rows are then matched against that revid -> title
-        // map directly, so the page title used to build the link also
-        // comes from the API rather than from DOM parsing.
-        // On diff pages, both compared revisions (wgDiffOldId and
-        // wgDiffNewId) are checked against the page's actual current
-        // revision, fetched live via fetchCurrentRevisionId() rather than
-        // assumed from left/right position or trusted from a possibly
-        // stale wgCurRevisionId. Whichever side (if either) holds the
-        // current revision gets "rollback"; the other side gets "restore
-        // this revision". When neither side is current — a diff between
-        // two older revisions — both sides get "restore this revision"
-        // and neither gets "rollback". This mirrors, but is not limited
-        // to, how Twinkle's twinklefluff.js module (addLinks.diff())
-        // detects and places its own "[restore this revision]" link.
-        // ============================================================================
-        async function runQuickRevert(
-          pageTitle,
-          targetUser,
-          revId,
-          method,
-          opts,
-        ) {
-          // Emergency lockdown check, before the confirmation dialogue.
-          if (!(await ensureTenguAllowed(true))) return;
-          const { linkEl, isContribsPage } = opts || {};
-          // Only rollback on a contributions page skips the post-success
-          // reload; undo and restore-this-revision keep the existing
-          // reload-on-close behaviour everywhere, as do all actions outside
-          // contributions pages.
-          const suppressReloadOnSuccess = !!(
-            isContribsPage && method === "rollback"
-          );
-          // Set to true once the rollback has actually succeeded, so
-          // onClose() knows to skip navigation and the footer button can be
-          // relabelled accordingly.
-          let skipReloadOnClose = false;
-          const actionLabel =
-            method === "rollback"
-              ? "roll back the latest edit(s) to"
-              : method === "singleundo"
-                ? "undo this edit to"
-                : "restore this revision of";
-          // Holds the keydown handler bound below, so it can be removed
-          // regardless of which path closes the dialogue (Cancel, Confirm,
-          // the close button, clicking outside, or Escape) — matching the
-          // pattern used by the main "Confirm selected operations" dialogue
-          // (Section 09).
-          let handleConfirmKeydown;
-          // Populated from the reason row below when the user confirms;
-          // stays empty if neither a preset reason nor a custom reason was
-          // provided, in which case the existing summary wording (Section
-          // 09b, buildQuickActionSummaryText()) is used unchanged.
-          let selectedReason = "";
-          // Captured from the checkboxes added to the confirmation dialogue
-          // below, mirroring the equivalent controls in the main window's
-          // batch Rollback section (chkBot, chkShow, chkNotifyRollback).
-          let selectedShowUsername = true;
-          let selectedBot = true;
-          let selectedNotify = false;
-          const confirmed = await new Promise(function (resolve) {
-            const { overlay, body, footer } = createDialog({
-              title:
-                "Confirm " +
-                (method === "rollback"
-                  ? "roll back"
-                  : method === "singleundo"
-                    ? "undo"
-                    : "restore"),
-              icon: "⛩️",
-              child: true,
-              onClose: function () {
-                document.removeEventListener(
-                  "keydown",
-                  handleConfirmKeydown,
-                  true,
-                );
-                resolve(false);
-              },
-            });
-            const p = document.createElement("p");
-            p.innerHTML =
-              "Tengu will " +
-              mw.html.escape(actionLabel) +
-              " <b>" +
-              mw.html.escape(pageTitle) +
-              "</b>" +
-              (targetUser ? " (by " + mw.html.escape(targetUser) + ")" : "") +
-              ". Please confirm before proceeding.";
-            body.appendChild(p);
+        return { init: init };
+      };
 
-            // Reason row — same select + filter + custom-input pattern as
-            // the main batch Rollback section's reason row (Section 09).
-            // Optional: left on "Other:" with no custom text, the existing
-            // summary wording is kept as-is (see buildQuickRevertReason()
-            // below and its use at the two apiRollback()/apiPost() call
-            // sites further down this function).
-            const { row: rowQrReason, field: fieldQrReason } =
-              makeRow("Reason");
-            const selQrReason = makeSelect(ROLLBACK_REASONS);
-            const inputQrReason = makeInput(
-              "Additional details / customised reason",
-            );
-            const { wrap: filteredWrapQrReason } =
-              makeFilteredSelect(selQrReason);
-            const reasonWrapQr = document.createElement("div");
-            reasonWrapQr.className = "tng-reason-wrap";
-            reasonWrapQr.appendChild(filteredWrapQrReason);
-            reasonWrapQr.appendChild(inputQrReason);
-            fieldQrReason.appendChild(reasonWrapQr);
-            body.appendChild(rowQrReason);
-
-            // Checkbox options, mirroring the equivalent controls in the
-            // main window's batch Rollback section. "Mark as bot edits"
-            // only applies to native rollback and is omitted for undo and
-            // restore-this-revision, matching updateBotAvailability()'s
-            // behaviour in Section 09.
-            const checksQr = document.createElement("div");
-            checksQr.className = "tng-checks";
-            checksQr.style.paddingLeft = "0";
-            let chkQrBot = null;
-            if (method === "rollback") {
-              const { wrap: wrapQrBot, chk: _chkQrBot } = makeCheckbox(
-                "Mark as bot edits",
-                false,
-              );
-              chkQrBot = _chkQrBot;
-              checksQr.appendChild(wrapQrBot);
-            }
-            const { wrap: wrapQrShowUsername, chk: chkQrShowUsername } =
-              makeCheckbox("Show username in summary", true);
-            checksQr.appendChild(wrapQrShowUsername);
-            const { wrap: wrapQrNotify, chk: chkQrNotify } = makeCheckbox(
-              "Notify target user of reverted edits",
-              false,
-            );
-            wrapQrNotify.title =
-              "When ticked, a notification will be posted to the target user's talk page listing this reverted edit and the reason given.";
-            checksQr.appendChild(wrapQrNotify);
-            body.appendChild(checksQr);
-
-            // Mirrors buildRollbackReason() (Section 09): joins a selected
-            // preset with custom text as "preset: custom" when both are
-            // given, otherwise uses whichever one was provided.
-            function buildQuickRevertReason() {
-              const sel = selQrReason.value;
-              const inp = inputQrReason.value.trim();
-              if (sel && inp) return sel + ": " + inp;
-              return sel || inp;
-            }
-
-            const btnCancel = makeBtn("Cancel", "quiet");
-            btnCancel.addEventListener("click", function () {
-              // Resolve before closing. closeHandler() always triggers
-              // onClose() too (see createDialog()), which also calls
-              // resolve(false) — calling it here first is what makes the
-              // deliberate outcome win, since a promise only settles once.
-              resolve(false);
-              overlay.closeHandler();
-            });
-            const btnConfirm = makeBtn("Confirm", "destructive");
-            btnConfirm.addEventListener("click", function () {
-              selectedReason = buildQuickRevertReason();
-              selectedShowUsername = chkQrShowUsername.checked;
-              selectedBot = chkQrBot ? chkQrBot.checked : false;
-              selectedNotify = chkQrNotify.checked;
-              resolve(true);
-              overlay.closeHandler();
-            });
-            footer.appendChild(btnCancel);
-            footer.appendChild(btnConfirm);
-
-            // Enter confirms, Escape cancels, while this dialogue is open —
-            // consistent with the main "Confirm selected operations"
-            // dialogue's keyboard behaviour.
-            handleConfirmKeydown = function (e) {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                e.stopPropagation();
-                btnConfirm.click();
-              } else if (e.key === "Escape") {
-                e.preventDefault();
-                e.stopPropagation();
-                btnCancel.click();
-              }
-            };
-            document.addEventListener("keydown", handleConfirmKeydown, true);
+      // Loads Group 2 once, builds the full tool, and returns its entry
+      // points ({ init }). A failed load is cleared, so the next call retries.
+      let fullToolPromise = null;
+      const loadFullTool = function () {
+        if (!fullToolPromise) {
+          fullToolPromise = loadGroup2Scripts().then(function () {
+            return setupFullTool();
           });
-          if (!confirmed) return;
+          fullToolPromise.catch(function () {
+            fullToolPromise = null;
+          });
+        }
+        return fullToolPromise;
+      };
 
+      // ============================================================================
+      // [Section 09b] Inline revision actions (history, contributions &
+      // diff pages)
+      // Injects "⛩️ rollback" and "⛩️ restore this revision" links at the end
+      // of each revision row on page history (action=history) and user
+      // contributions (Special:Contributions / Special:IPContributions,
+      // including IP and temporary account contribution pages), and a
+      // "⛩️ rollback" and/or "⛩️ restore this revision" links on diff
+      // pages (comparing two revisions). Reuses the same
+      // apiRollback()/apiPost() calls, edit-summary wording
+      // (buildQuickRevertSummaryText()), and a confirmation dialogue
+      // matching the style already used elsewhere in Tengu (e.g. the
+      // self-block confirmation).
+      // On contributions pages, "restore this revision" is never shown,
+      // and "rollback" is shown only where the row's revision is still
+      // its page's current one. Rather than reading the page title out
+      // of the DOM and re-querying it separately (the previous approach,
+      // which was prone to title-normalisation mismatches — see the
+      // v2.126.0 changelog entry), current status is resolved up front
+      // via a single list=usercontribs API call with ucshow=top, which
+      // returns exactly the contributions that are still each page's
+      // top revision. Rows are then matched against that revid -> title
+      // map directly, so the page title used to build the link also
+      // comes from the API rather than from DOM parsing.
+      // On diff pages, both compared revisions (wgDiffOldId and
+      // wgDiffNewId) are checked against the page's actual current
+      // revision, fetched live via fetchCurrentRevisionId() rather than
+      // assumed from left/right position or trusted from a possibly
+      // stale wgCurRevisionId. Whichever side (if either) holds the
+      // current revision gets "rollback"; the other side gets "restore
+      // this revision". When neither side is current — a diff between
+      // two older revisions — both sides get "restore this revision"
+      // and neither gets "rollback". This mirrors, but is not limited
+      // to, how Twinkle's twinklefluff.js module (addLinks.diff())
+      // detects and places its own "[restore this revision]" link.
+      // ============================================================================
+      async function runQuickRevert(
+        pageTitle,
+        targetUser,
+        revId,
+        method,
+        opts,
+      ) {
+        // Emergency lockdown check, before the confirmation dialogue.
+        if (!(await ensureTenguAllowed(true))) return;
+        const { linkEl, isContribsPage } = opts || {};
+        // Only rollback on a contributions page skips the post-success
+        // reload; undo and restore-this-revision keep the existing
+        // reload-on-close behaviour everywhere, as do all actions outside
+        // contributions pages.
+        const suppressReloadOnSuccess = !!(
+          isContribsPage && method === "rollback"
+        );
+        // Set to true once the rollback has actually succeeded, so
+        // onClose() knows to skip navigation and the footer button can be
+        // relabelled accordingly.
+        let skipReloadOnClose = false;
+        const actionLabel =
+          method === "rollback"
+            ? "roll back the latest edit(s) to"
+            : method === "singleundo"
+              ? "undo this edit to"
+              : "restore this revision of";
+        // Holds the keydown handler bound below, so it can be removed
+        // regardless of which path closes the dialogue (Cancel, Confirm,
+        // the close button, clicking outside, or Escape) — matching the
+        // pattern used by the main "Confirm selected operations" dialogue
+        // (Section 09).
+        let handleConfirmKeydown;
+        // Populated from the reason row below when the user confirms;
+        // stays empty if neither a preset reason nor a custom reason was
+        // provided, in which case the existing summary wording (Section
+        // 09b, buildQuickActionSummaryText()) is used unchanged.
+        let selectedReason = "";
+        // Captured from the checkboxes added to the confirmation dialogue
+        // below, mirroring the equivalent controls in the main window's
+        // batch Rollback section (chkBot, chkShow, chkNotifyRollback).
+        let selectedShowUsername = true;
+        let selectedBot = true;
+        let selectedNotify = false;
+        const confirmed = await new Promise(function (resolve) {
           const { overlay, body, footer } = createDialog({
-            title: "Processing Tengu quick action",
+            title:
+              "Confirm " +
+              (method === "rollback"
+                ? "roll back"
+                : method === "singleundo"
+                  ? "undo"
+                  : "restore"),
             icon: "⛩️",
             child: true,
             onClose: function () {
-              // Navigates to the page's own current URL rather than
-              // reloading the page the action was triggered from (a
-              // diff, history, or contributions page), so the user
-              // lands on the up-to-date article rather than a stale
-              // diff/history view of the revision that was just
-              // rolled back or restored. Skipped for a successful
-              // contributions-page rollback (see skipReloadOnClose above),
-              // so the user stays on the same contributions list.
-              if (skipReloadOnClose) return;
-              window.location.href = mw.util.getUrl(pageTitle);
-            },
-          });
-          // Status label, progress loader, and timestamped, numbered log
-          // entries, matching the main window's progress dialogue (Section 07)
-          // so quick actions give the same status feedback as a batch run.
-          // The completion summary is appended directly to this line once
-          // the action finishes, matching the main progress dialogue.
-          const statusLbl = document.createElement("div");
-          statusLbl.style.cssText =
-            "margin-bottom:8px;display:flex;align-items:center;gap:8px;";
-          const statusTextSpan = document.createElement("span");
-          statusTextSpan.innerHTML = "<b>Status:</b> Processing...";
-          statusLbl.appendChild(statusTextSpan);
-          body.appendChild(statusLbl);
-
-          const logBox = document.createElement("div");
-          logBox.className = "tng-log-box";
-          logBox.style.height = "100px";
-          body.appendChild(logBox);
-          // Every log entry is sequentially numbered and timestamped, and
-          // hadFailure tracks whether the closing status line should report
-          // success or defer to whatever failure/error line(s) were already
-          // logged — mirroring addLog() in the main window's work() function.
-          let logCounter = 0;
-          let hadFailure = false;
-          function quickLog(msg, isErr) {
-            logCounter += 1;
-            const d = document.createElement("div");
-            const _n = new Date();
-            const _ts =
-              _n.getUTCFullYear() +
-              "-" +
-              String(_n.getUTCMonth() + 1).padStart(2, "0") +
-              "-" +
-              String(_n.getUTCDate()).padStart(2, "0") +
-              " " +
-              String(_n.getUTCHours()).padStart(2, "0") +
-              ":" +
-              String(_n.getUTCMinutes()).padStart(2, "0") +
-              ":" +
-              String(_n.getUTCSeconds()).padStart(2, "0") +
-              " UTC";
-            d.textContent = logCounter + ". [" + _ts + "] " + msg;
-            d.className = isErr ? "tng-log-err" : "tng-log-succ";
-            logBox.appendChild(d);
-            if (isErr) hadFailure = true;
-          }
-          quickLog("⏳ Processing operations... please wait...");
-          const toolTag = " · [[w:id:Pengguna:Rachmat04/Tengu.js|⛩️]]";
-          const diffLinkTarget = String(revId);
-
-          // Declared here, before the try block below, so that a successful
-          // contributions-page rollback can safely call
-          // updateCloseButtonLabel() (which references btnClose) without
-          // risking a "Cannot access 'btnClose' before initialization"
-          // ReferenceError. btnClose was previously declared after the
-          // try/catch block; since a rollback success is handled inside that
-          // block, referencing the not-yet-initialised const threw an error
-          // that was caught by the same try/catch and misreported the
-          // otherwise-successful rollback as failed.
-          const btnClose = makeBtn("Close and reload", "primary");
-          btnClose.addEventListener("click", function () {
-            overlay.closeHandler();
-          });
-          footer.appendChild(btnClose);
-
-          // Posts a single-page reversion notification to the target's talk
-          // page. Wording mirrors the single-title branch already used by
-          // the main window's batch Rollback section notification (see
-          // notifySummaryRollback / work()). Only called when "Notify
-          // target user of reverted edits" was ticked in the confirmation
-          // dialogue above.
-          async function postQuickRevertNotification() {
-            if (!targetUser) return;
-            const notifySummaryRollback =
-              (useIndonesian
-                ? "Notifikasi: Pemberitahuan pembatalan suntingan"
-                : "Notification: Edit reversion notice") + toolTag;
-            const talkTitle = new mw.Title(targetUser, 3).getPrefixedText();
-            const reasonText =
-              selectedReason ||
-              (useIndonesian
-                ? "(tidak ada alasan diberikan)"
-                : "(no reason given)");
-            try {
-              const talkExists = await pageExists(talkTitle);
-              const notice = useIndonesian
-                ? `== Pemberitahuan pembatalan suntingan ==\nHalo ${targetUser},\n\nSuntingan Anda pada halaman "${pageTitle}" telah dibatalkan dengan alasan berikut: ${reasonText}.\n\nPemberitahuan ini dikirimkan secara otomatis. Silakan sampaikan pertanyaan atau keberatan ke halaman pembicaraan saya. ~~~~`
-                : `== Edit reversion notice ==\nDear ${targetUser},\n\nYour edit to the page "${pageTitle}" has been reverted due to the following reason: ${reasonText}.\n\nThis notification was posted automatically. Please direct any questions or concerns to my user talk page. ~~~~`;
-              await apiPost({
-                action: "edit",
-                title: talkTitle,
-                appendtext: (talkExists ? "\n\n" : "") + notice,
-                summary: notifySummaryRollback,
-                bot: true,
-              });
-              quickLog(
-                `[Notify] Reversion notification posted to: "${talkTitle}"`,
-              );
-            } catch (e) {
-              quickLog(
-                `[Notify] Failed to post reversion notification to "${talkTitle}": ${formatApiError(e)}`,
+              document.removeEventListener(
+                "keydown",
+                handleConfirmKeydown,
                 true,
               );
-            }
+              resolve(false);
+            },
+          });
+          const p = document.createElement("p");
+          p.innerHTML =
+            "Tengu will " +
+            mw.html.escape(actionLabel) +
+            " <b>" +
+            mw.html.escape(pageTitle) +
+            "</b>" +
+            (targetUser ? " (by " + mw.html.escape(targetUser) + ")" : "") +
+            ". Please confirm before proceeding.";
+          body.appendChild(p);
+
+          // Reason row — same select + filter + custom-input pattern as
+          // the main batch Rollback section's reason row (Section 09).
+          // Optional: left on "Other:" with no custom text, the existing
+          // summary wording is kept as-is (see buildQuickRevertReason()
+          // below and its use at the two apiRollback()/apiPost() call
+          // sites further down this function).
+          const { row: rowQrReason, field: fieldQrReason } = makeRow("Reason");
+          const selQrReason = makeSelect(ROLLBACK_REASONS);
+          const inputQrReason = makeInput(
+            "Additional details / customised reason",
+          );
+          const { wrap: filteredWrapQrReason } =
+            makeFilteredSelect(selQrReason);
+          const reasonWrapQr = document.createElement("div");
+          reasonWrapQr.className = "tng-reason-wrap";
+          reasonWrapQr.appendChild(filteredWrapQrReason);
+          reasonWrapQr.appendChild(inputQrReason);
+          fieldQrReason.appendChild(reasonWrapQr);
+          body.appendChild(rowQrReason);
+
+          // Checkbox options, mirroring the equivalent controls in the
+          // main window's batch Rollback section. "Mark as bot edits"
+          // only applies to native rollback and is omitted for undo and
+          // restore-this-revision, matching updateBotAvailability()'s
+          // behaviour in Section 09.
+          const checksQr = document.createElement("div");
+          checksQr.className = "tng-checks";
+          checksQr.style.paddingLeft = "0";
+          let chkQrBot = null;
+          if (method === "rollback") {
+            const { wrap: wrapQrBot, chk: _chkQrBot } = makeCheckbox(
+              "Mark as bot edits",
+              false,
+            );
+            chkQrBot = _chkQrBot;
+            checksQr.appendChild(wrapQrBot);
+          }
+          const { wrap: wrapQrShowUsername, chk: chkQrShowUsername } =
+            makeCheckbox("Show username in summary", true);
+          checksQr.appendChild(wrapQrShowUsername);
+          const { wrap: wrapQrNotify, chk: chkQrNotify } = makeCheckbox(
+            "Notify target user of reverted edits",
+            false,
+          );
+          wrapQrNotify.title =
+            "When ticked, a notification will be posted to the target user's talk page listing this reverted edit and the reason given.";
+          checksQr.appendChild(wrapQrNotify);
+          body.appendChild(checksQr);
+
+          // Mirrors buildRollbackReason() (Section 09): joins a selected
+          // preset with custom text as "preset: custom" when both are
+          // given, otherwise uses whichever one was provided.
+          function buildQuickRevertReason() {
+            const sel = selQrReason.value;
+            const inp = inputQrReason.value.trim();
+            if (sel && inp) return sel + ": " + inp;
+            return sel || inp;
           }
 
-          try {
-            if (method === "singleundo") {
-              // Undoes only the given revision itself (mirroring the main
-              // window's batch Undo section), as distinct from the
-              // "restore this revision" action below, which undoes every
-              // edit after the given revision to restore the page to that
-              // state. Uses action=edit, so — unlike rollback — this does
-              // not require the rollback right; only the edit right is
-              // needed.
-              const summary =
-                buildQuickRevertSummaryText(
-                  targetUser || "",
-                  diffLinkTarget,
-                  selectedReason,
-                  selectedShowUsername,
-                  null,
-                  "undo",
-                ) + toolTag;
-              const undoResult = await apiPost({
-                action: "edit",
-                title: pageTitle,
-                undo: revId,
-                summary: summary,
-              });
-              const editResult = undoResult && undoResult.edit;
-              const noChangeMade = !!(
-                editResult &&
-                Object.prototype.hasOwnProperty.call(editResult, "nochange")
-              );
-              if (noChangeMade) {
-                quickLog(
-                  '[Undo] Skipped: "' +
-                    pageTitle +
-                    '" — the edit appears to have already been undone; no changes were made',
-                  true,
-                );
-              } else {
-                quickLog(
-                  '[Undo] Successfully undone edit at: "' +
-                    pageTitle +
-                    '" (revision ' +
-                    revId +
-                    ")",
-                );
-                if (selectedNotify) await postQuickRevertNotification();
-              }
-            } else if (method === "rollback") {
-              // Uses buildQuickRevertSummaryText() — the same helper, and
-              // therefore the same wording, used by the main window's batch
-              // Rollback section (see buildRevertSummaryText() in work()) —
-              // instead of the inline-only buildQuickActionSummaryText(),
-              // so the edit summary is identical between the two entry points.
-              const summary =
-                buildQuickRevertSummaryText(
-                  targetUser || "",
-                  diffLinkTarget,
-                  selectedReason,
-                  selectedShowUsername,
-                  null,
-                  "rollback",
-                ) + toolTag;
-              const rbParams = { summary: summary };
-              if (selectedBot) rbParams.markbot = 1;
-              let rolledBackRevId = null;
-              let targetRevId = null;
-              let newRevId = null;
-              // Set when native rollback is unavailable (missing rollback
-              // right) and the undo-based fallback below was used instead,
-              // so the log can note that a different mechanism was used.
-              let usedRollbackFallback = false;
-              try {
-                const rollbackResult = await apiRollback(
-                  pageTitle,
-                  targetUser,
-                  rbParams,
-                );
-                // Field names (old_revid = revision being rolled
-                // back, last_revid = revision being restored to, revid = new
-                // revision created) follow documented action=rollback
-                // response shape.
-                const rb = rollbackResult && rollbackResult.rollback;
-                rolledBackRevId = rb && rb.old_revid;
-                targetRevId = rb && rb.last_revid;
-                newRevId = rb && rb.revid;
-              } catch (rbErr) {
-                // action=rollback is assumed to fail with the
-                // "permissiondenied" error code when the current user lacks
-                // the rollback right, consistent with MediaWiki's generic
-                // permission-error handling. If the
-                // failure looks like anything else, it is rethrown and
-                // handled by the existing failure path below instead of
-                // being silently swallowed.
-                const rbErrStr = String(rbErr);
-                if (!rbErrStr.startsWith("permissiondenied")) throw rbErr;
-                const fallbackRevs = await findRollbackFallbackRevisions(
-                  pageTitle,
-                  targetUser,
-                );
-                if (!fallbackRevs) throw rbErr;
-                const undoData = {
-                  action: "edit",
-                  title: pageTitle,
-                  undo: fallbackRevs.latestRevId,
-                  summary: summary,
-                };
-                if (fallbackRevs.oldestParent) {
-                  undoData.undoafter = fallbackRevs.oldestParent;
-                }
-                if (selectedBot) undoData.bot = 1;
-                const editResult = await apiPost(undoData);
-                rolledBackRevId = fallbackRevs.latestRevId;
-                targetRevId = fallbackRevs.oldestParent;
-                newRevId =
-                  editResult && editResult.edit && editResult.edit.newrevid;
-                usedRollbackFallback = true;
-              }
-              // Guards against a no-op rollback: if the revision being
-              // rolled back already had the same content as the revision
-              // being restored to, the API may still report a "successful"
-              // rollback despite nothing actually changing on the page.
-              const alreadyIdentical = await revisionsContentIdentical(
-                rolledBackRevId,
-                targetRevId,
-              );
-              if (alreadyIdentical === true) {
-                quickLog(
-                  "[Rollback] Failed: revision " +
-                    rolledBackRevId +
-                    " already has identical content to revision " +
-                    targetRevId +
-                    ' — no change was made to "' +
-                    pageTitle +
-                    '".',
-                  true,
-                );
-              } else {
-                quickLog(
-                  '[Rollback] Successfully reverted: "' +
-                    pageTitle +
-                    '"' +
-                    (rolledBackRevId && targetRevId
-                      ? " (revision " +
-                        rolledBackRevId +
-                        " rolled back to revision " +
-                        targetRevId +
-                        ")"
-                      : "") +
-                    (usedRollbackFallback
-                      ? " (via undo — you do not have rollback rights on this wiki)"
-                      : ""),
-                );
-                const sameContent = await revisionsContentIdentical(
-                  newRevId,
-                  targetRevId,
-                );
-                if (sameContent === true) {
-                  quickLog(
-                    "Rollback completed: revision " +
-                      rolledBackRevId +
-                      " was rolled back to revision " +
-                      targetRevId +
-                      ". The resulting page content is identical to revision " +
-                      targetRevId +
-                      ".",
-                  );
-                }
-                if (selectedNotify) await postQuickRevertNotification();
+          const btnCancel = makeBtn("Cancel", "quiet");
+          btnCancel.addEventListener("click", function () {
+            // Resolve before closing. closeHandler() always triggers
+            // onClose() too (see createDialog()), which also calls
+            // resolve(false) — calling it here first is what makes the
+            // deliberate outcome win, since a promise only settles once.
+            resolve(false);
+            overlay.closeHandler();
+          });
+          const btnConfirm = makeBtn("Confirm", "destructive");
+          btnConfirm.addEventListener("click", function () {
+            selectedReason = buildQuickRevertReason();
+            selectedShowUsername = chkQrShowUsername.checked;
+            selectedBot = chkQrBot ? chkQrBot.checked : false;
+            selectedNotify = chkQrNotify.checked;
+            resolve(true);
+            overlay.closeHandler();
+          });
+          footer.appendChild(btnCancel);
+          footer.appendChild(btnConfirm);
 
-                // Contributions-page rollback: update the entry in place
-                // instead of navigating away, so the user can keep
-                // rolling back other eligible entries on the same page.
-                if (suppressReloadOnSuccess) {
-                  markInlineRollbackDone(linkEl);
-                  skipReloadOnClose = true;
-                  updateCloseButtonLabel();
-                }
-              }
-            } else {
-              const latestData = await apiGet({
-                action: "query",
-                prop: "revisions",
-                titles: pageTitle,
-                rvlimit: 1,
-                rvprop: "ids",
-                formatversion: 2,
-              });
-              const page =
-                latestData.query &&
-                latestData.query.pages &&
-                latestData.query.pages[0];
-              const latestRevId =
-                page && page.revisions && page.revisions[0]
-                  ? page.revisions[0].revid
-                  : null;
-              if (!latestRevId) {
-                throw new Error(
-                  "could not determine the page's latest revision",
-                );
-              }
-              // Guards against a no-op undo: if the current revision already
-              // has the same content as the revision being restored to,
-              // an edit here would either fail as a null edit or, worse,
-              // silently succeed while changing nothing.
-              const alreadyIdentical = await revisionsContentIdentical(
-                latestRevId,
-                revId,
-              );
-              if (alreadyIdentical === true) {
-                quickLog(
-                  "[Undo] Failed: the current revision " +
-                    latestRevId +
-                    " already has identical content to revision " +
-                    revId +
-                    ' — no change was made to "' +
-                    pageTitle +
-                    '".',
-                  true,
-                );
-              } else {
-                // Uses isRestore wording ("Restored to revision by [user]")
-                // rather than the shared rollback/undo wording, since this
-                // call site is specifically the "[⛩️ restore this revision]"
-                // inline action: targetUser here is the author of the
-                // revision being restored *to*, not an edit being reverted.
-                const summary =
-                  buildQuickRevertSummaryText(
-                    targetUser || "",
-                    diffLinkTarget,
-                    selectedReason,
-                    selectedShowUsername,
-                    null,
-                    "restore",
-                  ) + toolTag;
-                const editResult = await apiPost({
-                  action: "edit",
-                  title: pageTitle,
-                  undo: latestRevId,
-                  undoafter: revId,
-                  summary: summary,
-                });
-                const newRevId =
-                  editResult && editResult.edit && editResult.edit.newrevid;
-                quickLog(
-                  '[Undo] Successfully restored revision at: "' +
-                    pageTitle +
-                    '" (revision ' +
-                    latestRevId +
-                    " undone to revision " +
-                    revId +
-                    ")",
-                );
-                const sameContent = await revisionsContentIdentical(
-                  newRevId,
-                  revId,
-                );
-                if (sameContent === true) {
-                  quickLog(
-                    "Undo completed: revision " +
-                      latestRevId +
-                      " was undone to revision " +
-                      revId +
-                      ". The resulting page content is identical to revision " +
-                      revId +
-                      ".",
-                  );
-                }
-                if (selectedNotify) await postQuickRevertNotification();
-              }
+          // Enter confirms, Escape cancels, while this dialogue is open —
+          // consistent with the main "Confirm selected operations"
+          // dialogue's keyboard behaviour.
+          handleConfirmKeydown = function (e) {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              e.stopPropagation();
+              btnConfirm.click();
+            } else if (e.key === "Escape") {
+              e.preventDefault();
+              e.stopPropagation();
+              btnCancel.click();
             }
+          };
+          document.addEventListener("keydown", handleConfirmKeydown, true);
+        });
+        if (!confirmed) return;
+
+        const { overlay, body, footer } = createDialog({
+          title: "Processing Tengu quick action",
+          icon: "⛩️",
+          child: true,
+          onClose: function () {
+            // Navigates to the page's own current URL rather than
+            // reloading the page the action was triggered from (a
+            // diff, history, or contributions page), so the user
+            // lands on the up-to-date article rather than a stale
+            // diff/history view of the revision that was just
+            // rolled back or restored. Skipped for a successful
+            // contributions-page rollback (see skipReloadOnClose above),
+            // so the user stays on the same contributions list.
+            if (skipReloadOnClose) return;
+            window.location.href = mw.util.getUrl(pageTitle);
+          },
+        });
+        // Status label, progress loader, and timestamped, numbered log
+        // entries, matching the main window's progress dialogue (Section 07)
+        // so quick actions give the same status feedback as a batch run.
+        // The completion summary is appended directly to this line once
+        // the action finishes, matching the main progress dialogue.
+        const statusLbl = document.createElement("div");
+        statusLbl.style.cssText =
+          "margin-bottom:8px;display:flex;align-items:center;gap:8px;";
+        const statusTextSpan = document.createElement("span");
+        statusTextSpan.innerHTML = "<b>Status:</b> Processing...";
+        statusLbl.appendChild(statusTextSpan);
+        body.appendChild(statusLbl);
+
+        const logBox = document.createElement("div");
+        logBox.className = "tng-log-box";
+        logBox.style.height = "100px";
+        body.appendChild(logBox);
+        // Every log entry is sequentially numbered and timestamped, and
+        // hadFailure tracks whether the closing status line should report
+        // success or defer to whatever failure/error line(s) were already
+        // logged — mirroring addLog() in the main window's work() function.
+        let logCounter = 0;
+        let hadFailure = false;
+        function quickLog(msg, isErr) {
+          logCounter += 1;
+          const d = document.createElement("div");
+          const _n = new Date();
+          const _ts =
+            _n.getUTCFullYear() +
+            "-" +
+            String(_n.getUTCMonth() + 1).padStart(2, "0") +
+            "-" +
+            String(_n.getUTCDate()).padStart(2, "0") +
+            " " +
+            String(_n.getUTCHours()).padStart(2, "0") +
+            ":" +
+            String(_n.getUTCMinutes()).padStart(2, "0") +
+            ":" +
+            String(_n.getUTCSeconds()).padStart(2, "0") +
+            " UTC";
+          d.textContent = logCounter + ". [" + _ts + "] " + msg;
+          d.className = isErr ? "tng-log-err" : "tng-log-succ";
+          logBox.appendChild(d);
+          if (isErr) hadFailure = true;
+        }
+        quickLog("⏳ Processing operations... please wait...");
+        const toolTag = " · [[w:id:Pengguna:Rachmat04/Tengu.js|⛩️]]";
+        const diffLinkTarget = String(revId);
+
+        // Declared here, before the try block below, so that a successful
+        // contributions-page rollback can safely call
+        // updateCloseButtonLabel() (which references btnClose) without
+        // risking a "Cannot access 'btnClose' before initialization"
+        // ReferenceError. btnClose was previously declared after the
+        // try/catch block; since a rollback success is handled inside that
+        // block, referencing the not-yet-initialised const threw an error
+        // that was caught by the same try/catch and misreported the
+        // otherwise-successful rollback as failed.
+        const btnClose = makeBtn("Close and reload", "primary");
+        btnClose.addEventListener("click", function () {
+          overlay.closeHandler();
+        });
+        footer.appendChild(btnClose);
+
+        // Posts a single-page reversion notification to the target's talk
+        // page. Wording mirrors the single-title branch already used by
+        // the main window's batch Rollback section notification (see
+        // notifySummaryRollback / work()). Only called when "Notify
+        // target user of reverted edits" was ticked in the confirmation
+        // dialogue above.
+        async function postQuickRevertNotification() {
+          if (!targetUser) return;
+          const notifySummaryRollback =
+            (useIndonesian
+              ? "Notifikasi: Pemberitahuan pembatalan suntingan"
+              : "Notification: Edit reversion notice") + toolTag;
+          const talkTitle = new mw.Title(targetUser, 3).getPrefixedText();
+          const reasonText =
+            selectedReason ||
+            (useIndonesian
+              ? "(tidak ada alasan diberikan)"
+              : "(no reason given)");
+          try {
+            const talkExists = await pageExists(talkTitle);
+            const notice = useIndonesian
+              ? `== Pemberitahuan pembatalan suntingan ==\nHalo ${targetUser},\n\nSuntingan Anda pada halaman "${pageTitle}" telah dibatalkan dengan alasan berikut: ${reasonText}.\n\nPemberitahuan ini dikirimkan secara otomatis. Silakan sampaikan pertanyaan atau keberatan ke halaman pembicaraan saya. ~~~~`
+              : `== Edit reversion notice ==\nDear ${targetUser},\n\nYour edit to the page "${pageTitle}" has been reverted due to the following reason: ${reasonText}.\n\nThis notification was posted automatically. Please direct any questions or concerns to my user talk page. ~~~~`;
+            await apiPost({
+              action: "edit",
+              title: talkTitle,
+              appendtext: (talkExists ? "\n\n" : "") + notice,
+              summary: notifySummaryRollback,
+              bot: true,
+            });
+            quickLog(
+              `[Notify] Reversion notification posted to: "${talkTitle}"`,
+            );
           } catch (e) {
             quickLog(
-              (method === "rollback" ? "[Rollback] " : "[Undo] ") +
-                "Failed: " +
-                formatApiError(e),
+              `[Notify] Failed to post reversion notification to "${talkTitle}": ${formatApiError(e)}`,
               true,
             );
           }
-
-          // Completion summary, matching the wording pattern used by
-          // buildCompletionSummary() in the main window's work() function.
-          if (!hadFailure) {
-            statusTextSpan.innerHTML =
-              "<b>Status:</b> Completed: 1 edit " +
-              (method === "rollback" ? "reverted" : "undone") +
-              ".";
-            quickLog("✅ All operations have been completed successfully");
-          } else {
-            statusTextSpan.innerHTML = "<b>Status:</b> Completed: 1 error.";
-          }
-
-          // Relabels the close button once a contributions-page rollback has
-          // succeeded, since closing the dialogue no longer reloads the page.
-          function updateCloseButtonLabel() {
-            if (skipReloadOnClose) {
-              btnClose.textContent = "Close";
-            }
-          }
         }
 
-        // Builds a single inline "[⛩️ rollback]" / "[⛩️ restore this
-        // revision]" link and wires up its click handler. Shared by the
-        // history-page and contributions-page branches below so the click
-        // handling only has to be written once.
-        // isContribsPage marks links built on a user contributions page. For
-        // these, a successful [⛩️ rollback] does not navigate away from the
-        // page afterwards; instead the link itself is replaced in place with
-        // a non-clickable "already rollbacked" status, so the user can keep
-        // working down the same contributions list without losing their
-        // position or waiting for a reload. See markInlineRollbackDone()
-        // and its use inside runQuickRevert().
-        function buildInlineRevisionLink(
-          kind,
-          pageTitle,
-          targetUser,
-          revId,
-          hasRollbackRightNow,
-          isContribsPage,
-        ) {
-          const isRollback = kind === "rollback";
-          const isSingleUndo = kind === "singleundo";
-          const link = document.createElement("a");
-          link.href = "#";
-          link.className =
-            "tng-inline-action tng-inline-action-" +
-            (isRollback ? "rollback" : isSingleUndo ? "undo" : "restore");
-          // The label and appearance stay "[⛩️ rollback]" regardless of
-          // whether native rollback or an equivalent undo will actually be
-          // used; only the tooltip differs, so the link reads the same for
-          // everyone.
-          link.textContent = isRollback
-            ? "[⛩️ rollback]"
-            : isSingleUndo
-              ? "[⛩️ undo]"
-              : "[⛩️ restore this revision]";
-          link.title = isRollback
-            ? hasRollbackRightNow
-              ? "Roll back this edit using Tengu (native rollback)"
-              : "Roll back this edit using Tengu (via undo — you do not have rollback rights on this wiki)"
-            : isSingleUndo
-              ? "Undo this edit using Tengu (undo). Does not require rollback rights."
-              : "Undo edits after this revision using Tengu (undo)";
-          link.addEventListener("click", function (e) {
-            e.preventDefault();
-            e.stopPropagation();
-            runQuickRevert(
-              pageTitle,
-              targetUser,
-              revId,
-              isRollback ? "rollback" : isSingleUndo ? "singleundo" : "undo",
-              { linkEl: link, isContribsPage: !!isContribsPage },
-            ).catch(function (err) {
-              // Surfaces any error occurring outside runQuickRevert()'s own
-              // try/catch (e.g. while building the confirmation dialogue),
-              // instead of it failing silently as an unhandled rejection.
-              console.error("[Tengu] Inline revision action failed:", err);
-              window.alert(
-                "Tengu: the inline action could not be completed. See the browser console for details.",
-              );
+        try {
+          if (method === "singleundo") {
+            // Undoes only the given revision itself (mirroring the main
+            // window's batch Undo section), as distinct from the
+            // "restore this revision" action below, which undoes every
+            // edit after the given revision to restore the page to that
+            // state. Uses action=edit, so — unlike rollback — this does
+            // not require the rollback right; only the edit right is
+            // needed.
+            const summary =
+              buildQuickRevertSummaryText(
+                targetUser || "",
+                diffLinkTarget,
+                selectedReason,
+                selectedShowUsername,
+                null,
+                "undo",
+              ) + toolTag;
+            const undoResult = await apiPost({
+              action: "edit",
+              title: pageTitle,
+              undo: revId,
+              summary: summary,
             });
-          });
-          return link;
-        }
-
-        // Replaces an in-page [⛩️ rollback] link with a non-clickable
-        // "already rollbacked" status span, once the rollback has actually
-        // succeeded. Only used for the contributions-page, no-reload flow;
-        // history and diff pages continue to navigate away on success as
-        // before, so their links never need this in-place swap.
-        function markInlineRollbackDone(linkEl) {
-          if (!linkEl || !linkEl.parentNode) return;
-          const span = document.createElement("span");
-          span.className = "tng-inline-action tng-inline-action-done";
-          span.textContent = "[⛩️ already rollbacked]";
-          span.title = "This edit has already been rolled back";
-          linkEl.parentNode.replaceChild(span, linkEl);
-        }
-
-        // fetchCurrentRevisionId() and findRollbackFallbackRevisions() were
-        // MOVED to [[Tengu-revert.js]] (see the destructuring call in
-        // Section 05).
-
-        // Adds "[⛩️ rollback]" or "[⛩️ restore this revision]" to each
-        // side of a diff page. Which link a side gets is decided by
-        // comparing that side's revision ID against the page's actual
-        // current revision, resolved via fetchCurrentRevisionId() —
-        // never assumed from the revision's left/right position in the
-        // diff. The side holding the current revision (if either does)
-        // gets "rollback"; a side that is not current gets "restore this
-        // revision". When neither side is current, both get "restore
-        // this revision" and neither gets "rollback".
-        async function insertDiffRevisionActions(oldRevIdRaw, newRevIdRaw) {
-          const oldRevId = parseInt(oldRevIdRaw, 10);
-          const newRevId = parseInt(newRevIdRaw, 10);
-          if (!oldRevId && !newRevId) return;
-
-          const pageTitle = mw.config.get("wgPageName").replace(/_/g, " ");
-          const [currentRevId, hasRB] = await Promise.all([
-            fetchCurrentRevisionId(pageTitle),
-            hasRollbackRight(),
-          ]);
-
-          // Best-effort recovery of a side's revision author, purely for
-          // the confirmation dialogue/edit summary; a null/hidden
-          // username is already handled gracefully by runQuickRevert()
-          // and buildQuickRevertSummaryText().
-          function addAction(
-            revId,
-            titleBoxSelector,
-            userLinkSelector,
-            includeUndo,
-          ) {
-            if (!revId) return;
-            const titleBox = document.querySelector(titleBoxSelector);
-            if (!titleBox) return;
-
-            let targetUser = null;
-            const userLink = document.querySelector(userLinkSelector);
-            if (userLink) targetUser = userLink.textContent.trim();
-
-            const isCurrent = !!currentRevId && revId === currentRevId;
-            // Rendered as a separate line at the top of the title box,
-            // rather than appended inline to existing diff-page text
-            // (username, edit summary, etc.), so the link's position stays
-            // consistent and easy to identify across diffs.
-            const actionWrap = document.createElement("div");
-            actionWrap.className = "tng-inline-actions-diffline";
-            actionWrap.appendChild(
-              buildInlineRevisionLink(
-                isCurrent ? "rollback" : "restore",
+            const editResult = undoResult && undoResult.edit;
+            const noChangeMade = !!(
+              editResult &&
+              Object.prototype.hasOwnProperty.call(editResult, "nochange")
+            );
+            if (noChangeMade) {
+              quickLog(
+                '[Undo] Skipped: "' +
+                  pageTitle +
+                  '" — the edit appears to have already been undone; no changes were made',
+                true,
+              );
+            } else {
+              quickLog(
+                '[Undo] Successfully undone edit at: "' +
+                  pageTitle +
+                  '" (revision ' +
+                  revId +
+                  ")",
+              );
+              if (selectedNotify) await postQuickRevertNotification();
+            }
+          } else if (method === "rollback") {
+            // Uses buildQuickRevertSummaryText() — the same helper, and
+            // therefore the same wording, used by the main window's batch
+            // Rollback section (see buildRevertSummaryText() in work()) —
+            // instead of the inline-only buildQuickActionSummaryText(),
+            // so the edit summary is identical between the two entry points.
+            const summary =
+              buildQuickRevertSummaryText(
+                targetUser || "",
+                diffLinkTarget,
+                selectedReason,
+                selectedShowUsername,
+                null,
+                "rollback",
+              ) + toolTag;
+            const rbParams = { summary: summary };
+            if (selectedBot) rbParams.markbot = 1;
+            let rolledBackRevId = null;
+            let targetRevId = null;
+            let newRevId = null;
+            // Set when native rollback is unavailable (missing rollback
+            // right) and the undo-based fallback below was used instead,
+            // so the log can note that a different mechanism was used.
+            let usedRollbackFallback = false;
+            try {
+              const rollbackResult = await apiRollback(
                 pageTitle,
                 targetUser,
-                revId,
-                hasRB,
-              ),
-            );
-            // "[⛩️ undo]" is only offered on the right-hand (current
-            // revision) side of the diff, alongside whichever of
-            // rollback/restore already appears on that line.
-            if (includeUndo) {
-              actionWrap.appendChild(document.createTextNode(" "));
-              actionWrap.appendChild(
-                buildInlineRevisionLink(
-                  "singleundo",
-                  pageTitle,
-                  targetUser,
-                  revId,
-                  hasRB,
-                ),
+                rbParams,
               );
+              // Field names (old_revid = revision being rolled
+              // back, last_revid = revision being restored to, revid = new
+              // revision created) follow documented action=rollback
+              // response shape.
+              const rb = rollbackResult && rollbackResult.rollback;
+              rolledBackRevId = rb && rb.old_revid;
+              targetRevId = rb && rb.last_revid;
+              newRevId = rb && rb.revid;
+            } catch (rbErr) {
+              // action=rollback is assumed to fail with the
+              // "permissiondenied" error code when the current user lacks
+              // the rollback right, consistent with MediaWiki's generic
+              // permission-error handling. If the
+              // failure looks like anything else, it is rethrown and
+              // handled by the existing failure path below instead of
+              // being silently swallowed.
+              const rbErrStr = String(rbErr);
+              if (!rbErrStr.startsWith("permissiondenied")) throw rbErr;
+              const fallbackRevs = await findRollbackFallbackRevisions(
+                pageTitle,
+                targetUser,
+              );
+              if (!fallbackRevs) throw rbErr;
+              const undoData = {
+                action: "edit",
+                title: pageTitle,
+                undo: fallbackRevs.latestRevId,
+                summary: summary,
+              };
+              if (fallbackRevs.oldestParent) {
+                undoData.undoafter = fallbackRevs.oldestParent;
+              }
+              if (selectedBot) undoData.bot = 1;
+              const editResult = await apiPost(undoData);
+              rolledBackRevId = fallbackRevs.latestRevId;
+              targetRevId = fallbackRevs.oldestParent;
+              newRevId =
+                editResult && editResult.edit && editResult.edit.newrevid;
+              usedRollbackFallback = true;
             }
-            titleBox.insertBefore(actionWrap, titleBox.firstChild);
-          }
+            // Guards against a no-op rollback: if the revision being
+            // rolled back already had the same content as the revision
+            // being restored to, the API may still report a "successful"
+            // rollback despite nothing actually changing on the page.
+            const alreadyIdentical = await revisionsContentIdentical(
+              rolledBackRevId,
+              targetRevId,
+            );
+            if (alreadyIdentical === true) {
+              quickLog(
+                "[Rollback] Failed: revision " +
+                  rolledBackRevId +
+                  " already has identical content to revision " +
+                  targetRevId +
+                  ' — no change was made to "' +
+                  pageTitle +
+                  '".',
+                true,
+              );
+            } else {
+              quickLog(
+                '[Rollback] Successfully reverted: "' +
+                  pageTitle +
+                  '"' +
+                  (rolledBackRevId && targetRevId
+                    ? " (revision " +
+                      rolledBackRevId +
+                      " rolled back to revision " +
+                      targetRevId +
+                      ")"
+                    : "") +
+                  (usedRollbackFallback
+                    ? " (via undo — you do not have rollback rights on this wiki)"
+                    : ""),
+              );
+              const sameContent = await revisionsContentIdentical(
+                newRevId,
+                targetRevId,
+              );
+              if (sameContent === true) {
+                quickLog(
+                  "Rollback completed: revision " +
+                    rolledBackRevId +
+                    " was rolled back to revision " +
+                    targetRevId +
+                    ". The resulting page content is identical to revision " +
+                    targetRevId +
+                    ".",
+                );
+              }
+              if (selectedNotify) await postQuickRevertNotification();
 
-          addAction(
-            oldRevId,
-            "#mw-diff-otitle1",
-            "#mw-diff-otitle2 .mw-userlink",
-            false,
-          );
-          addAction(
-            newRevId,
-            "#mw-diff-ntitle1",
-            "#mw-diff-ntitle2 .mw-userlink",
+              // Contributions-page rollback: update the entry in place
+              // instead of navigating away, so the user can keep
+              // rolling back other eligible entries on the same page.
+              if (suppressReloadOnSuccess) {
+                markInlineRollbackDone(linkEl);
+                skipReloadOnClose = true;
+                updateCloseButtonLabel();
+              }
+            }
+          } else {
+            const latestData = await apiGet({
+              action: "query",
+              prop: "revisions",
+              titles: pageTitle,
+              rvlimit: 1,
+              rvprop: "ids",
+              formatversion: 2,
+            });
+            const page =
+              latestData.query &&
+              latestData.query.pages &&
+              latestData.query.pages[0];
+            const latestRevId =
+              page && page.revisions && page.revisions[0]
+                ? page.revisions[0].revid
+                : null;
+            if (!latestRevId) {
+              throw new Error("could not determine the page's latest revision");
+            }
+            // Guards against a no-op undo: if the current revision already
+            // has the same content as the revision being restored to,
+            // an edit here would either fail as a null edit or, worse,
+            // silently succeed while changing nothing.
+            const alreadyIdentical = await revisionsContentIdentical(
+              latestRevId,
+              revId,
+            );
+            if (alreadyIdentical === true) {
+              quickLog(
+                "[Undo] Failed: the current revision " +
+                  latestRevId +
+                  " already has identical content to revision " +
+                  revId +
+                  ' — no change was made to "' +
+                  pageTitle +
+                  '".',
+                true,
+              );
+            } else {
+              // Uses isRestore wording ("Restored to revision by [user]")
+              // rather than the shared rollback/undo wording, since this
+              // call site is specifically the "[⛩️ restore this revision]"
+              // inline action: targetUser here is the author of the
+              // revision being restored *to*, not an edit being reverted.
+              const summary =
+                buildQuickRevertSummaryText(
+                  targetUser || "",
+                  diffLinkTarget,
+                  selectedReason,
+                  selectedShowUsername,
+                  null,
+                  "restore",
+                ) + toolTag;
+              const editResult = await apiPost({
+                action: "edit",
+                title: pageTitle,
+                undo: latestRevId,
+                undoafter: revId,
+                summary: summary,
+              });
+              const newRevId =
+                editResult && editResult.edit && editResult.edit.newrevid;
+              quickLog(
+                '[Undo] Successfully restored revision at: "' +
+                  pageTitle +
+                  '" (revision ' +
+                  latestRevId +
+                  " undone to revision " +
+                  revId +
+                  ")",
+              );
+              const sameContent = await revisionsContentIdentical(
+                newRevId,
+                revId,
+              );
+              if (sameContent === true) {
+                quickLog(
+                  "Undo completed: revision " +
+                    latestRevId +
+                    " was undone to revision " +
+                    revId +
+                    ". The resulting page content is identical to revision " +
+                    revId +
+                    ".",
+                );
+              }
+              if (selectedNotify) await postQuickRevertNotification();
+            }
+          }
+        } catch (e) {
+          quickLog(
+            (method === "rollback" ? "[Rollback] " : "[Undo] ") +
+              "Failed: " +
+              formatApiError(e),
             true,
           );
         }
 
-        // The diff page "more information" line (revision ID, size, ORES
-        // score) was MOVED to [[Tengu-diffinfo.js]]. The module receives
-        // apiGet and returns the function that adds the lines. The name is
-        // unchanged, so the call in insertInlineRevisionActions() is too.
-        const fetchAndShowDiffInfo = window.TenguDiffInfo.create({
-          apiGet: apiGet,
+        // Completion summary, matching the wording pattern used by
+        // buildCompletionSummary() in the main window's work() function.
+        if (!hadFailure) {
+          statusTextSpan.innerHTML =
+            "<b>Status:</b> Completed: 1 edit " +
+            (method === "rollback" ? "reverted" : "undone") +
+            ".";
+          quickLog("✅ All operations have been completed successfully");
+        } else {
+          statusTextSpan.innerHTML = "<b>Status:</b> Completed: 1 error.";
+        }
+
+        // Relabels the close button once a contributions-page rollback has
+        // succeeded, since closing the dialogue no longer reloads the page.
+        function updateCloseButtonLabel() {
+          if (skipReloadOnClose) {
+            btnClose.textContent = "Close";
+          }
+        }
+      }
+
+      // Builds a single inline "[⛩️ rollback]" / "[⛩️ restore this
+      // revision]" link and wires up its click handler. Shared by the
+      // history-page and contributions-page branches below so the click
+      // handling only has to be written once.
+      // isContribsPage marks links built on a user contributions page. For
+      // these, a successful [⛩️ rollback] does not navigate away from the
+      // page afterwards; instead the link itself is replaced in place with
+      // a non-clickable "already rollbacked" status, so the user can keep
+      // working down the same contributions list without losing their
+      // position or waiting for a reload. See markInlineRollbackDone()
+      // and its use inside runQuickRevert().
+      function buildInlineRevisionLink(
+        kind,
+        pageTitle,
+        targetUser,
+        revId,
+        hasRollbackRightNow,
+        isContribsPage,
+      ) {
+        const isRollback = kind === "rollback";
+        const isSingleUndo = kind === "singleundo";
+        const link = document.createElement("a");
+        link.href = "#";
+        link.className =
+          "tng-inline-action tng-inline-action-" +
+          (isRollback ? "rollback" : isSingleUndo ? "undo" : "restore");
+        // The label and appearance stay "[⛩️ rollback]" regardless of
+        // whether native rollback or an equivalent undo will actually be
+        // used; only the tooltip differs, so the link reads the same for
+        // everyone.
+        link.textContent = isRollback
+          ? "[⛩️ rollback]"
+          : isSingleUndo
+            ? "[⛩️ undo]"
+            : "[⛩️ restore this revision]";
+        link.title = isRollback
+          ? hasRollbackRightNow
+            ? "Roll back this edit using Tengu (native rollback)"
+            : "Roll back this edit using Tengu (via undo — you do not have rollback rights on this wiki)"
+          : isSingleUndo
+            ? "Undo this edit using Tengu (undo). Does not require rollback rights."
+            : "Undo edits after this revision using Tengu (undo)";
+        link.addEventListener("click", function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          runQuickRevert(
+            pageTitle,
+            targetUser,
+            revId,
+            isRollback ? "rollback" : isSingleUndo ? "singleundo" : "undo",
+            { linkEl: link, isContribsPage: !!isContribsPage },
+          ).catch(function (err) {
+            // Surfaces any error occurring outside runQuickRevert()'s own
+            // try/catch (e.g. while building the confirmation dialogue),
+            // instead of it failing silently as an unhandled rejection.
+            console.error("[Tengu] Inline revision action failed:", err);
+            window.alert(
+              "Tengu: the inline action could not be completed. See the browser console for details.",
+            );
+          });
         });
+        return link;
+      }
 
-        async function insertInlineRevisionActions() {
-          const isHistoryPage = mw.config.get("wgAction") === "history";
-          const specialPage = mw.config.get("wgCanonicalSpecialPageName");
-          const isContribsPage =
-            specialPage === "Contributions" ||
-            specialPage === "IPContributions";
-          const diffOldRevId = mw.config.get("wgDiffOldId");
-          const isDiffPage =
-            !isHistoryPage && !isContribsPage && !!diffOldRevId;
+      // Replaces an in-page [⛩️ rollback] link with a non-clickable
+      // "already rollbacked" status span, once the rollback has actually
+      // succeeded. Only used for the contributions-page, no-reload flow;
+      // history and diff pages continue to navigate away on success as
+      // before, so their links never need this in-place swap.
+      function markInlineRollbackDone(linkEl) {
+        if (!linkEl || !linkEl.parentNode) return;
+        const span = document.createElement("span");
+        span.className = "tng-inline-action tng-inline-action-done";
+        span.textContent = "[⛩️ already rollbacked]";
+        span.title = "This edit has already been rolled back";
+        linkEl.parentNode.replaceChild(span, linkEl);
+      }
 
-          // Emergency lockdown check. Silent here (no dialogue), so the
-          // links are simply not added while Tengu is locked or unverified.
-          if (!isDiffPage && !isHistoryPage && !isContribsPage) return;
-          if (!lockdownPermits(await getLockdownState(false))) return;
+      // fetchCurrentRevisionId() and findRollbackFallbackRevisions() were
+      // MOVED to [[Tengu-revert.js]] (see the destructuring call in
+      // Section 05).
 
-          if (isDiffPage) {
-            await Promise.all([
-              insertDiffRevisionActions(
-                diffOldRevId,
-                mw.config.get("wgDiffNewId"),
-              ),
-              fetchAndShowDiffInfo(diffOldRevId, mw.config.get("wgDiffNewId")),
-            ]);
-            return;
-          }
-          if (!isHistoryPage && !isContribsPage) return;
+      // Adds "[⛩️ rollback]" or "[⛩️ restore this revision]" to each
+      // side of a diff page. Which link a side gets is decided by
+      // comparing that side's revision ID against the page's actual
+      // current revision, resolved via fetchCurrentRevisionId() —
+      // never assumed from the revision's left/right position in the
+      // diff. The side holding the current revision (if either does)
+      // gets "rollback"; a side that is not current gets "restore this
+      // revision". When neither side is current, both get "restore
+      // this revision" and neither gets "rollback".
+      async function insertDiffRevisionActions(oldRevIdRaw, newRevIdRaw) {
+        const oldRevId = parseInt(oldRevIdRaw, 10);
+        const newRevId = parseInt(newRevIdRaw, 10);
+        if (!oldRevId && !newRevId) return;
 
-          // Resolved once up front so every inline "[⛩️ rollback]" link
-          // built below can show the correct tooltip immediately, rather
-          // than only after the action has run.
-          const hasRB = await hasRollbackRight();
+        const pageTitle = mw.config.get("wgPageName").replace(/_/g, " ");
+        const [currentRevId, hasRB] = await Promise.all([
+          fetchCurrentRevisionId(pageTitle),
+          hasRollbackRight(),
+        ]);
 
-          // On history pages, list items reliably carry data-mw-revid. On
-          // contributions pages this attribute is not present on the <li>
-          // itself, so the rows are selected more broadly here and the revision ID is
-          // recovered per-row from the "hist"/"diff" link instead.
-          const rows = isHistoryPage
-            ? document.querySelectorAll("#pagehistory li[data-mw-revid]")
-            : document.querySelectorAll(".mw-contributions-list li");
-          if (!rows.length) return;
+        // Best-effort recovery of a side's revision author, purely for
+        // the confirmation dialogue/edit summary; a null/hidden
+        // username is already handled gracefully by runQuickRevert()
+        // and buildQuickRevertSummaryText().
+        function addAction(
+          revId,
+          titleBoxSelector,
+          userLinkSelector,
+          includeUndo,
+        ) {
+          if (!revId) return;
+          const titleBox = document.querySelector(titleBoxSelector);
+          if (!titleBox) return;
 
-          // On contributions pages, the target's currently-top revisions
-          // are resolved once up front via list=usercontribs&ucshow=top,
-          // rather than reading a page title out of each row's DOM link
-          // and re-querying it separately. This gives an authoritative
-          // revid -> title map: a row's revision is still current if, and
-          // only if, its revid appears here. Paginated via the API's
-          // continue token, capped at 20 requests as a safety limit.
-          let topRevisionTitles = null;
-          if (isContribsPage) {
-            const contribsUser = mw.config.get("wgRelevantUserName") || "";
-            topRevisionTitles = {};
-            if (contribsUser) {
-              try {
-                let continueToken = {};
-                let fetching = true;
-                let iterations = 0;
-                while (fetching && iterations < 20) {
-                  iterations++;
-                  const data = await apiGet(
-                    Object.assign(
-                      {
-                        action: "query",
-                        list: "usercontribs",
-                        ucuser: contribsUser,
-                        ucprop: "ids|title",
-                        ucshow: "top",
-                        uclimit: "max",
-                      },
-                      continueToken,
-                    ),
-                  );
-                  if (data.query && data.query.usercontribs) {
-                    data.query.usercontribs.forEach(function (c) {
-                      topRevisionTitles[c.revid] = c.title;
-                    });
-                  }
-                  if (data.continue) {
-                    continueToken = data.continue;
-                  } else {
-                    fetching = false;
-                  }
-                }
-              } catch (e) {
-                // Leaves topRevisionTitles as whatever was collected before
-                // the failure; rows whose revision cannot be confirmed
-                // simply get no rollback link below, rather than risking
-                // one being shown on a revision that may no longer be
-                // current.
-              }
-            }
-          }
+          let targetUser = null;
+          const userLink = document.querySelector(userLinkSelector);
+          if (userLink) targetUser = userLink.textContent.trim();
 
-          rows.forEach(function (li, index) {
-            let revId = parseInt(li.dataset.mwRevid, 10);
-            let pageTitle;
-            let targetUser;
-
-            if (isHistoryPage) {
-              if (!revId) return;
-              pageTitle = mw.config.get("wgPageName").replace(/_/g, " ");
-              targetUser = mw.config.get("wgRelevantUserName") || null;
-              const userLink = li.querySelector(
-                ".mw-userlink, .history-user a",
-              );
-              if (userLink) targetUser = userLink.textContent.trim();
-
-              const actionWrap = document.createElement("span");
-              actionWrap.className = "tng-inline-actions";
-              // Top row is the current revision: only rollback applies
-              // there. Every other row gets "restore this revision" only.
-              // "[⛩️ undo]" is shown on every row regardless, since it
-              // undoes only that specific revision rather than depending
-              // on the row's position relative to the current revision.
-              const isLatest = index === 0;
-              actionWrap.appendChild(
-                buildInlineRevisionLink(
-                  isLatest ? "rollback" : "restore",
-                  pageTitle,
-                  targetUser,
-                  revId,
-                  hasRB,
-                ),
-              );
-              actionWrap.appendChild(document.createTextNode(" "));
-              actionWrap.appendChild(
-                buildInlineRevisionLink(
-                  "singleundo",
-                  pageTitle,
-                  targetUser,
-                  revId,
-                  hasRB,
-                ),
-              );
-              li.appendChild(document.createTextNode(" "));
-              li.appendChild(actionWrap);
-              return;
-            }
-
-            // Contributions page: recover the revision ID from the row
-            // (data-mw-revid when present, otherwise the "hist"/"diff"
-            // link's oldid/diff parameter), then look it up directly
-            // against the top-revisions map built above. Only a match
-            // gets a link, and only "rollback" — "restore this revision"
-            // is never shown here.
-            if (!revId) {
-              const histLink = Array.from(li.querySelectorAll("a")).find(
-                function (a) {
-                  return (a.textContent || "").trim().toLowerCase() === "hist";
-                },
-              );
-              const diffLink = Array.from(li.querySelectorAll("a")).find(
-                function (a) {
-                  return (a.textContent || "").trim().toLowerCase() === "diff";
-                },
-              );
-              const revSourceHref =
-                (histLink && histLink.getAttribute("href")) ||
-                (diffLink && diffLink.getAttribute("href")) ||
-                "";
-              const oldidVal =
-                mw.util.getParamValue("oldid", revSourceHref) ||
-                mw.util.getParamValue("diff", revSourceHref);
-              revId = parseInt(oldidVal, 10);
-            }
-            if (!revId || !topRevisionTitles || !(revId in topRevisionTitles))
-              return;
-
-            targetUser = mw.config.get("wgRelevantUserName") || "";
-            pageTitle = topRevisionTitles[revId];
-
-            const actionWrap = document.createElement("span");
-            actionWrap.className = "tng-inline-actions";
+          const isCurrent = !!currentRevId && revId === currentRevId;
+          // Rendered as a separate line at the top of the title box,
+          // rather than appended inline to existing diff-page text
+          // (username, edit summary, etc.), so the link's position stays
+          // consistent and easy to identify across diffs.
+          const actionWrap = document.createElement("div");
+          actionWrap.className = "tng-inline-actions-diffline";
+          actionWrap.appendChild(
+            buildInlineRevisionLink(
+              isCurrent ? "rollback" : "restore",
+              pageTitle,
+              targetUser,
+              revId,
+              hasRB,
+            ),
+          );
+          // "[⛩️ undo]" is only offered on the right-hand (current
+          // revision) side of the diff, alongside whichever of
+          // rollback/restore already appears on that line.
+          if (includeUndo) {
+            actionWrap.appendChild(document.createTextNode(" "));
             actionWrap.appendChild(
               buildInlineRevisionLink(
-                "rollback",
+                "singleundo",
                 pageTitle,
                 targetUser,
                 revId,
                 hasRB,
-                true,
+              ),
+            );
+          }
+          titleBox.insertBefore(actionWrap, titleBox.firstChild);
+        }
+
+        addAction(
+          oldRevId,
+          "#mw-diff-otitle1",
+          "#mw-diff-otitle2 .mw-userlink",
+          false,
+        );
+        addAction(
+          newRevId,
+          "#mw-diff-ntitle1",
+          "#mw-diff-ntitle2 .mw-userlink",
+          true,
+        );
+      }
+
+      // The diff page "more information" line (revision ID, size, ORES
+      // score) was MOVED to [[Tengu-diffinfo.js]]. The module receives
+      // apiGet and returns the function that adds the lines. The name is
+      // unchanged, so the call in insertInlineRevisionActions() is too.
+      const fetchAndShowDiffInfo = window.TenguDiffInfo.create({
+        apiGet: apiGet,
+      });
+
+      async function insertInlineRevisionActions() {
+        const isHistoryPage = mw.config.get("wgAction") === "history";
+        const specialPage = mw.config.get("wgCanonicalSpecialPageName");
+        const isContribsPage =
+          specialPage === "Contributions" || specialPage === "IPContributions";
+        const diffOldRevId = mw.config.get("wgDiffOldId");
+        const isDiffPage = !isHistoryPage && !isContribsPage && !!diffOldRevId;
+
+        // Emergency lockdown check. Silent here (no dialogue), so the
+        // links are simply not added while Tengu is locked or unverified.
+        if (!isDiffPage && !isHistoryPage && !isContribsPage) return;
+        if (!lockdownPermits(await getLockdownState(false))) return;
+
+        if (isDiffPage) {
+          await Promise.all([
+            insertDiffRevisionActions(
+              diffOldRevId,
+              mw.config.get("wgDiffNewId"),
+            ),
+            fetchAndShowDiffInfo(diffOldRevId, mw.config.get("wgDiffNewId")),
+          ]);
+          return;
+        }
+        if (!isHistoryPage && !isContribsPage) return;
+
+        // Resolved once up front so every inline "[⛩️ rollback]" link
+        // built below can show the correct tooltip immediately, rather
+        // than only after the action has run.
+        const hasRB = await hasRollbackRight();
+
+        // On history pages, list items reliably carry data-mw-revid. On
+        // contributions pages this attribute is not present on the <li>
+        // itself, so the rows are selected more broadly here and the revision ID is
+        // recovered per-row from the "hist"/"diff" link instead.
+        const rows = isHistoryPage
+          ? document.querySelectorAll("#pagehistory li[data-mw-revid]")
+          : document.querySelectorAll(".mw-contributions-list li");
+        if (!rows.length) return;
+
+        // On contributions pages, the target's currently-top revisions
+        // are resolved once up front via list=usercontribs&ucshow=top,
+        // rather than reading a page title out of each row's DOM link
+        // and re-querying it separately. This gives an authoritative
+        // revid -> title map: a row's revision is still current if, and
+        // only if, its revid appears here. Paginated via the API's
+        // continue token, capped at 20 requests as a safety limit.
+        let topRevisionTitles = null;
+        if (isContribsPage) {
+          const contribsUser = mw.config.get("wgRelevantUserName") || "";
+          topRevisionTitles = {};
+          if (contribsUser) {
+            try {
+              let continueToken = {};
+              let fetching = true;
+              let iterations = 0;
+              while (fetching && iterations < 20) {
+                iterations++;
+                const data = await apiGet(
+                  Object.assign(
+                    {
+                      action: "query",
+                      list: "usercontribs",
+                      ucuser: contribsUser,
+                      ucprop: "ids|title",
+                      ucshow: "top",
+                      uclimit: "max",
+                    },
+                    continueToken,
+                  ),
+                );
+                if (data.query && data.query.usercontribs) {
+                  data.query.usercontribs.forEach(function (c) {
+                    topRevisionTitles[c.revid] = c.title;
+                  });
+                }
+                if (data.continue) {
+                  continueToken = data.continue;
+                } else {
+                  fetching = false;
+                }
+              }
+            } catch (e) {
+              // Leaves topRevisionTitles as whatever was collected before
+              // the failure; rows whose revision cannot be confirmed
+              // simply get no rollback link below, rather than risking
+              // one being shown on a revision that may no longer be
+              // current.
+            }
+          }
+        }
+
+        rows.forEach(function (li, index) {
+          let revId = parseInt(li.dataset.mwRevid, 10);
+          let pageTitle;
+          let targetUser;
+
+          if (isHistoryPage) {
+            if (!revId) return;
+            pageTitle = mw.config.get("wgPageName").replace(/_/g, " ");
+            targetUser = mw.config.get("wgRelevantUserName") || null;
+            const userLink = li.querySelector(".mw-userlink, .history-user a");
+            if (userLink) targetUser = userLink.textContent.trim();
+
+            const actionWrap = document.createElement("span");
+            actionWrap.className = "tng-inline-actions";
+            // Top row is the current revision: only rollback applies
+            // there. Every other row gets "restore this revision" only.
+            // "[⛩️ undo]" is shown on every row regardless, since it
+            // undoes only that specific revision rather than depending
+            // on the row's position relative to the current revision.
+            const isLatest = index === 0;
+            actionWrap.appendChild(
+              buildInlineRevisionLink(
+                isLatest ? "rollback" : "restore",
+                pageTitle,
+                targetUser,
+                revId,
+                hasRB,
+              ),
+            );
+            actionWrap.appendChild(document.createTextNode(" "));
+            actionWrap.appendChild(
+              buildInlineRevisionLink(
+                "singleundo",
+                pageTitle,
+                targetUser,
+                revId,
+                hasRB,
               ),
             );
             li.appendChild(document.createTextNode(" "));
             li.appendChild(actionWrap);
-          });
-        }
-
-        insertInlineRevisionActions().catch(function (err) {
-          console.error(
-            "[Tengu] Failed to initialise inline revision actions:",
-            err,
-          );
-        });
-
-        // ============================================================================
-        // [Section 10] Portlet link
-        // Registers the execution menu item anchor inside the site actions portal drop list.
-        // ============================================================================
-        const tenguPortletItem = mw.util.addPortletLink(
-          "p-cactions",
-          "#",
-          "⛩️ Tengu",
-          "ca-tengu",
-          "Open Tengu, your all-in-one moderation tools",
-        );
-
-        // Marks the portlet link for the maintainer while the lockdown is
-        // active, so it is visible on every page without opening Tengu.
-        function updateLockdownPortletBadge(state) {
-          const a = tenguPortletItem && tenguPortletItem.querySelector("a");
-          if (!a) return;
-          if (state === "maintainer-active") {
-            a.textContent = "⛩️ Tengu 🔒";
-            a.title =
-              "Open Tengu. Emergency lockdown is active: only you can use Tengu.";
-          } else {
-            a.textContent = "⛩️ Tengu";
-            a.title = "Open Tengu, your all-in-one moderation tools";
+            return;
           }
-        }
-        if (mw.config.get("wgUserName") === LOCKDOWN_MAINTAINER) {
-          getLockdownState(false).then(updateLockdownPortletBadge);
-        }
 
-        $(tenguPortletItem).on("click", function (e) {
-          e.preventDefault();
-          // Emergency lockdown check, before the interface is initialised.
-          ensureTenguAllowed(true).then(function (allowed) {
+          // Contributions page: recover the revision ID from the row
+          // (data-mw-revid when present, otherwise the "hist"/"diff"
+          // link's oldid/diff parameter), then look it up directly
+          // against the top-revisions map built above. Only a match
+          // gets a link, and only "rollback" — "restore this revision"
+          // is never shown here.
+          if (!revId) {
+            const histLink = Array.from(li.querySelectorAll("a")).find(
+              function (a) {
+                return (a.textContent || "").trim().toLowerCase() === "hist";
+              },
+            );
+            const diffLink = Array.from(li.querySelectorAll("a")).find(
+              function (a) {
+                return (a.textContent || "").trim().toLowerCase() === "diff";
+              },
+            );
+            const revSourceHref =
+              (histLink && histLink.getAttribute("href")) ||
+              (diffLink && diffLink.getAttribute("href")) ||
+              "";
+            const oldidVal =
+              mw.util.getParamValue("oldid", revSourceHref) ||
+              mw.util.getParamValue("diff", revSourceHref);
+            revId = parseInt(oldidVal, 10);
+          }
+          if (!revId || !topRevisionTitles || !(revId in topRevisionTitles))
+            return;
+
+          targetUser = mw.config.get("wgRelevantUserName") || "";
+          pageTitle = topRevisionTitles[revId];
+
+          const actionWrap = document.createElement("span");
+          actionWrap.className = "tng-inline-actions";
+          actionWrap.appendChild(
+            buildInlineRevisionLink(
+              "rollback",
+              pageTitle,
+              targetUser,
+              revId,
+              hasRB,
+              true,
+            ),
+          );
+          li.appendChild(document.createTextNode(" "));
+          li.appendChild(actionWrap);
+        });
+      }
+
+      insertInlineRevisionActions().catch(function (err) {
+        console.error(
+          "[Tengu] Failed to initialise inline revision actions:",
+          err,
+        );
+      });
+
+      // ============================================================================
+      // [Section 10] Portlet link
+      // Registers the execution menu item anchor inside the site actions portal drop list.
+      // ============================================================================
+      const tenguPortletItem = mw.util.addPortletLink(
+        "p-cactions",
+        "#",
+        "⛩️ Tengu",
+        "ca-tengu",
+        "Open Tengu, your all-in-one moderation tools",
+      );
+
+      // Marks the portlet link for the maintainer while the lockdown is
+      // active, so it is visible on every page without opening Tengu.
+      function updateLockdownPortletBadge(state) {
+        const a = tenguPortletItem && tenguPortletItem.querySelector("a");
+        if (!a) return;
+        if (state === "maintainer-active") {
+          a.textContent = "⛩️ Tengu 🔒";
+          a.title =
+            "Open Tengu. Emergency lockdown is active: only you can use Tengu.";
+        } else {
+          a.textContent = "⛩️ Tengu";
+          a.title = "Open Tengu, your all-in-one moderation tools";
+        }
+      }
+      if (mw.config.get("wgUserName") === LOCKDOWN_MAINTAINER) {
+        getLockdownState(false).then(updateLockdownPortletBadge);
+      }
+
+      $(tenguPortletItem).on("click", function (e) {
+        e.preventDefault();
+        // Start loading Group 2 at once, in parallel with the lockdown check.
+        const fullToolReady = loadFullTool();
+        // Emergency lockdown check, before the interface is initialised.
+        ensureTenguAllowed(true)
+          .then(function (allowed) {
             if (mw.config.get("wgUserName") === LOCKDOWN_MAINTAINER) {
               getLockdownState(false).then(updateLockdownPortletBadge);
             }
-            if (!allowed) return;
-            inited = false;
-            init();
+            if (!allowed) return null;
+            return fullToolReady.then(function (tool) {
+              inited = false;
+              tool.init();
+            });
+          })
+          .catch(function (err) {
+            console.error("[Tengu] Failed to load the full interface:", err);
+            window.alert(
+              "Tengu: some modules could not be loaded. Please try again.",
+            );
           });
-        });
       });
+
+      // Preload Group 2 on hover, focus or touch of the portlet link, and
+      // during idle time. loadFullTool() is memoised, so repeated triggers
+      // load the modules only once. A failed preload is retried on click.
+      const preloadFullTool = function () {
+        loadFullTool().catch(function () {
+          // Ignored here; the click handler reports a failure.
+        });
+      };
+      $(tenguPortletItem).one("mouseenter focusin touchstart", preloadFullTool);
+      if (typeof window.requestIdleCallback === "function") {
+        window.requestIdleCallback(preloadFullTool, { timeout: 10000 });
+      } else {
+        setTimeout(preloadFullTool, 5000);
+      }
+    });
   });
 });
 // </nowiki>

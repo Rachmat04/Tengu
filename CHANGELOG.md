@@ -1,3 +1,19 @@
+## 2.283.0
+
+### Changed
+
+* Split the Tengu modules into two load groups. Group 1 (`Tengu-reasons.js`, `Tengu-dom.js`, `Tengu-api.js`, `Tengu-dialog.js`, `Tengu-revert.js`, `Tengu-emergency.js`, `Tengu-rights.js` and `Tengu-diffinfo.js`) loads first. It covers the inline rollback, undo and restore actions on history, contributions and diff pages, the diff information line, and the portlet link.
+* Group 2 (every other module) now loads on click, on hover or focus of the portlet link, or during idle time, whichever comes first.
+* The files in each group are now requested in parallel. Before, all 47 files were requested one after another.
+* Everything that needs a Group 2 module (the main dialogue, `work()`, the info dialogues, the pickers and the report helpers) is now built in `setupFullTool()` after Group 2 has loaded. The portlet click handler waits for it. The lockdown check runs at the same time as the load.
+* The warning messages, packages and link-fix helpers are now read inside `setupFullTool()`, as they come from Group 2.
+
+### Notes
+
+* If Group 2 has not finished loading when the portlet link is clicked, the dialogue opens once it has.
+* A failed Group 2 load is cleared, so the next hover, idle callback or click tries again. A failed click shows an alert and logs the error to the console.
+* Group 2 code is not re-indented inside `setupFullTool()`. Run Prettier to tidy it.
+
 ## 2.282.0
 
 ### Changed
