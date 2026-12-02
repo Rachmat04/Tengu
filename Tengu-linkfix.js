@@ -80,6 +80,10 @@
       // Patterns handled:
       //   1. Diff URLs (index.php?...diff=X&oldid=Y, any parameter order,
       //      numeric IDs or "cur"/"prev") -> [[Special:Diff/oldid/diff]]
+      //   1b. Revision URLs with a numeric oldid and no diff parameter
+      //      (index.php?title=...&oldid=N) -> [[Special:Diff/N]]
+      //      Both forms may be bare, in single brackets ([url]) or in
+      //      double brackets ([[url]]); the brackets are consumed.
       //   2. [[https://<wiki>/wiki/Title#Fragment]] -> [[Title#Fragment]]
       //   3. [[Title#A_B_C]] (already bracketed, no URL) -> [[Title#A B C]]
       //
@@ -119,29 +123,68 @@
           );
         }
 
-        // 1. Diff URLs: .../w/index.php?...diff=X...oldid=Y... (any order)
+        // 1. Revision and diff URLs: .../w/index.php?...oldid=N... and
+        //    .../w/index.php?...diff=X...oldid=Y... (any parameter order).
+        // The optional opening "[[" / "[" and closing "]]" / "]" are captured
+        // so a bracketed URL is replaced as a whole. If the brackets do not
+        // pair up (for example "[url label]"), the text is left unchanged.
+        // The pipe is excluded from the URL so a "[[url|label]]" link is
+        // never read as part of the query string.
         result = result.replace(
-          /https?:\/\/([^/\s\]]+)\/w\/index\.php\?[^\s\]]*/gi,
-          function (match, host) {
-            const qIndex = match.indexOf("?");
-            if (qIndex === -1) return match;
-            const params = {};
-            match
-              .slice(qIndex + 1)
-              .split("&")
-              .forEach(function (pair) {
-                const eq = pair.indexOf("=");
-                if (eq === -1) return;
-                params[pair.slice(0, eq)] = pair.slice(eq + 1);
-              });
+          /(\[\[|\[)?(https?:\/\/([^/\s\]|]+)\/w\/index\.php\?[^\s\]|]*)(\]\]|\])?/gi,
+          function (match, opener, url, host, closer) {
             if (
-              !Object.prototype.hasOwnProperty.call(params, "diff") ||
-              !Object.prototype.hasOwnProperty.call(params, "oldid")
+              (opener || closer) &&
+              (!opener || !closer || opener.length !== closer.length)
             ) {
               return match;
             }
-            const target = "Special:Diff/" + params.oldid + "/" + params.diff;
-            return wrapLink(target, host);
+            const qIndex = url.indexOf("?");
+            if (qIndex === -1) return match;
+            // Trailing sentence punctuation on a bare URL is kept outside
+            // the converted link.
+            let trailing = "";
+            let query = url.slice(qIndex + 1);
+            if (!opener) {
+              const tm = /[.,;:!?)]+$/.exec(query);
+              if (tm) {
+                trailing = tm[0];
+                query = query.slice(0, -trailing.length);
+              }
+            }
+            // Drop any fragment, then normalise HTML-escaped (&amp;,
+            // &#38;, &#x26;) and backslash-escaped (\&) ampersands.
+            query = query
+              .replace(/#.*$/, "")
+              .replace(/&amp;|&#0*38;|&#x0*26;|\\&/gi, "&");
+            const params = {};
+            query.split("&").forEach(function (pair) {
+              const eq = pair.indexOf("=");
+              if (eq === -1) return;
+              const name = safeDecode(pair.slice(0, eq));
+              if (!Object.prototype.hasOwnProperty.call(params, name)) {
+                params[name] = safeDecode(pair.slice(eq + 1));
+              }
+            });
+            const has = function (k) {
+              return Object.prototype.hasOwnProperty.call(params, k);
+            };
+            let target = null;
+            if (has("diff") && has("oldid")) {
+              // Existing behaviour: diff pair, including "cur"/"prev".
+              target = "Special:Diff/" + params.oldid + "/" + params.diff;
+            } else if (
+              has("oldid") &&
+              !has("diff") &&
+              /^[1-9]\d*$/.test(params.oldid) &&
+              (!has("action") || params.action === "view")
+            ) {
+              // Single revision: numeric oldid only. URLs with another
+              // action (edit, history, and so on) are not converted.
+              target = "Special:Diff/" + params.oldid;
+            }
+            if (!target) return match;
+            return wrapLink(target, host) + trailing;
           },
         );
 

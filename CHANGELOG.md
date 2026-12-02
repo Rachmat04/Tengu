@@ -1,3 +1,21 @@
+## 2.284.0
+
+### Added
+
+* The ✨ **Fix links in reason** button now converts revision URLs that contain an `oldid` parameter into `Special:Diff` links. `https://id.wikipedia.org/w/index.php?title=Pabrik_Kertas_Indonesia&oldid=30212566`, with or without single or double brackets, becomes `[[Special:Diff/30212566]]`.
+* Works for any Wikimedia host, with the query parameters in any order. HTML-escaped (`&amp;`, `&#38;`, `&#x26;`) and backslash-escaped (`\&`) ampersands are read as separators. Percent-encoded names and values are decoded, and a fragment is ignored.
+
+### Changed
+
+* Diff URLs (`diff` and `oldid`) are now matched in the same pass. A bracketed diff URL is converted as a whole instead of leaving the brackets around the new link.
+* Brackets that do not pair up (for example `[url label]`) or a `[[url|label]]` link are left unchanged.
+
+### Notes
+
+* A URL is converted only when `oldid` is a positive whole number, there is no `diff` parameter, and `action` is absent or `view`. Missing, empty or non-numeric `oldid` values are left as typed.
+* Trailing punctuation after a bare URL stays outside the link.
+* With the Meta-Wiki option (GS/SRG reports and Request permissions), the output carries the interwiki prefix, for example `[[w:id:Special:Diff/30212566|Special:Diff/30212566]]`.
+
 ## 2.283.0
 
 ### Changed

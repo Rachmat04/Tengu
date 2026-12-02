@@ -173,6 +173,9 @@ Built-in page-mode presets: Delete talk page only, Speedy deletion (vandalism or
 
 Custom packages can be supplied via the `window.p4js_all_in_one.packages` configuration object.
 
+### Fix links in reason
+The ✨ button beside reason fields rewrites wiki URLs into wikilinks: article URLs, diff URLs, and revision URLs with an `oldid` (converted to `[[Special:Diff/ID]]`). Fields submitted to Meta-Wiki also get an interwiki prefix.
+
 ### Rights panel
 Displayed in the dialogue footer. Shows your rollback and sysop status on the current wiki, and your global rollback, global sysop, and steward status. Sections you lack the rights to use are locked automatically.
 
