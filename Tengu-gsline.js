@@ -36,6 +36,27 @@
       const _isTargetIP = mw.util.isIPAddress(target);
       const _isTempAccount = /^~\d{4}-\d+-\d+$/.test(target);
       const reasonText = config.reportGSReasonText;
+      if (config.mode === "page" && config.reportGSPageType === "move") {
+        // Page move: only the destination page is requested for deletion.
+        // The source page is not requested for deletion.
+        const moveDest = config.reportGSMoveDest;
+        const moveLink = function (title) {
+          return prefix
+            ? "[[:" + prefix + title + "|" + title + "]]"
+            : "[[:" + title + "]]";
+        };
+        return (
+          "* Please delete " +
+          moveLink(moveDest) +
+          " to allow a page move from " +
+          moveLink(target) +
+          " to " +
+          moveLink(moveDest) +
+          ". The destination page must be deleted before the move can proceed; the source page should not be deleted. Reason: " +
+          reasonText +
+          " ~~~~"
+        );
+      }
       if (config.mode === "page") {
         const requestVerb =
           config.reportGSPageType === "protect"

@@ -2,7 +2,7 @@
  * ============================================================================
  * Tengu — 天狗
  * All-in-one wiki moderation tool — Main script
- * Version 2.284.0
+ * Version 2.285.0
  * ============================================================================
  * PURPOSE:
  * An all-in-one moderation script for MediaWiki that streamlines user blocking,
@@ -1132,6 +1132,12 @@ $(function () {
                 [
                   "type",
                   config.mode === "page" ? config.reportGSPageType : "account",
+                ],
+                [
+                  "destination",
+                  config.mode === "page" && config.reportGSPageType === "move"
+                    ? config.reportGSMoveDest
+                    : "",
                 ],
                 ["reason", reasonOrNone(config.reportGSReasonText)],
               ],
@@ -5022,9 +5028,24 @@ $(function () {
             { value: "delete", label: "Page deletion" },
             { value: "protect", label: "Page protection" },
             { value: "revdel", label: "Revision deletion" },
+            { value: "move", label: "Page move" },
           ]);
           fieldGSPageRequestType.appendChild(wrapSelect(selGSPageRequestType));
           bodyGS.appendChild(rowGSPageRequestType);
+
+          // Destination page title — shown only for the Page move request
+          // type. The existing target field is used as the source title.
+          const { row: rowGSPageMoveDest, field: fieldGSPageMoveDest } =
+            makeRow("Destination page title");
+          rowGSPageMoveDest.className = "tng-row tng-hidden";
+          const inputGSPageMoveDest = makeInput(
+            "Title of the existing page to be deleted",
+          );
+          inputGSPageMoveDest.addEventListener("input", function () {
+            clearInputError(inputGSPageMoveDest);
+          });
+          fieldGSPageMoveDest.appendChild(inputGSPageMoveDest);
+          bodyGS.appendChild(rowGSPageMoveDest);
 
           // Page deletion reasons
           const checksGSReasonsPageDelete = document.createElement("div");
@@ -5075,6 +5096,25 @@ $(function () {
           }
           bodyGS.appendChild(checksGSReasonsPageRevdel);
 
+          // Page move reasons (hidden until the user selects "move")
+          const checksGSReasonsPageMove = document.createElement("div");
+          checksGSReasonsPageMove.className = "tng-checks tng-hidden";
+          checksGSReasonsPageMove.style.paddingLeft = "0";
+          const gsReasonChecksPageMove = [];
+          for (const r of GLOBAL_SYSOPS_REPORT_REASONS.PAGE_MOVE) {
+            const { wrap: wrapGSReason, chk: chkGSReason } = makeCheckbox(
+              r.label,
+              false,
+            );
+            checksGSReasonsPageMove.appendChild(wrapGSReason);
+            gsReasonChecksPageMove.push({
+              chk: chkGSReason,
+              label: r.label,
+              id: r.id,
+            });
+          }
+          bodyGS.appendChild(checksGSReasonsPageMove);
+
           // Shows only the reason container matching the selected request type.
           function updateGSPageReasonSet() {
             const type = selGSPageRequestType.value;
@@ -5090,13 +5130,21 @@ $(function () {
               "tng-hidden",
               type !== "revdel",
             );
+            checksGSReasonsPageMove.classList.toggle(
+              "tng-hidden",
+              type !== "move",
+            );
+            rowGSPageMoveDest.classList.toggle("tng-hidden", type !== "move");
           }
           selGSPageRequestType.addEventListener("change", function () {
             // Clear all page reason checkboxes when the type changes.
+            inputGSPageMoveDest.value = "";
+            clearInputError(inputGSPageMoveDest);
             [
               ...gsReasonChecksPageDelete,
               ...gsReasonChecksPageProtect,
               ...gsReasonChecksPageRevdel,
+              ...gsReasonChecksPageMove,
             ].forEach(function (c) {
               c.chk.checked = false;
             });
@@ -5112,6 +5160,7 @@ $(function () {
             const type = selGSPageRequestType.value;
             if (type === "protect") return gsReasonChecksPageProtect;
             if (type === "revdel") return gsReasonChecksPageRevdel;
+            if (type === "move") return gsReasonChecksPageMove;
             return gsReasonChecksPageDelete;
           }
 
@@ -8029,10 +8078,13 @@ $(function () {
             gsReasonChecksAccount.forEach(function (c) {
               c.chk.checked = false;
             });
+            inputGSPageMoveDest.value = "";
+            clearInputError(inputGSPageMoveDest);
             [
               ...gsReasonChecksPageDelete,
               ...gsReasonChecksPageProtect,
               ...gsReasonChecksPageRevdel,
+              ...gsReasonChecksPageMove,
             ].forEach(function (c) {
               c.chk.checked = false;
             });
@@ -8478,6 +8530,69 @@ $(function () {
               return;
             }
 
+            if (
+              chkGS.checked &&
+              !chkGS.disabled &&
+              tenguMode === "page" &&
+              selGSPageRequestType.value === "move"
+            ) {
+              const moveDest = inputGSPageMoveDest.value.trim();
+              if (chkMultiTarget.checked) {
+                showNotification(
+                  fieldTarget,
+                  "Page move reports support a single target.",
+                );
+                inputTarget.focus();
+                return;
+              }
+              if (!moveDest) {
+                showNotification(
+                  fieldGSPageMoveDest,
+                  "Please enter the destination page title.",
+                );
+                inputGSPageMoveDest.focus();
+                return;
+              }
+              let moveDestKey;
+              try {
+                moveDestKey = new mw.Title(moveDest).getPrefixedText();
+              } catch (e) {
+                showNotification(
+                  fieldGSPageMoveDest,
+                  "The destination page title is not valid.",
+                );
+                inputGSPageMoveDest.focus();
+                return;
+              }
+              let moveSourceKey;
+              try {
+                moveSourceKey = new mw.Title(targetVal).getPrefixedText();
+              } catch (e) {
+                moveSourceKey = targetVal;
+              }
+              if (moveSourceKey === moveDestKey) {
+                showNotification(
+                  fieldGSPageMoveDest,
+                  "The source and destination titles must be different.",
+                );
+                inputGSPageMoveDest.focus();
+                return;
+              }
+              const moveOtherChecked = gsReasonChecksPageMove.some(
+                function (c) {
+                  return c.id === "moveother" && c.chk.checked;
+                },
+              );
+              if (moveOtherChecked && !inputGSDetails.value.trim()) {
+                showNotification(
+                  fieldGSDetails,
+                  "Please add details for the other reason.",
+                );
+                inputGSDetails.focus();
+                return;
+              }
+            }
+
             if (chkGS.checked && !chkGS.disabled) {
               const hasGSReason = activeGSReasonChecks().some(function (c) {
                 return c.chk.checked;
@@ -8696,7 +8811,7 @@ $(function () {
             function buildGSReasonText() {
               const pickedReasons = activeGSReasonChecks()
                 .filter(function (c) {
-                  return c.chk.checked;
+                  return c.chk.checked && c.id !== "moveother";
                 })
                 .map(function (c) {
                   return c.label;
@@ -8983,6 +9098,7 @@ $(function () {
               reportGS: chkGS.checked && !chkGS.disabled,
               reportGSReasonText: buildGSReasonText(),
               reportGSPageType: selGSPageRequestType.value,
+              reportGSMoveDest: inputGSPageMoveDest.value.trim(),
               reportSRG: chkSRG.checked && !chkSRG.disabled,
               reportSRGKind: isSRGBlockTarget() ? "block" : "lock",
               reportSRGSection: buildSRGReportLine(),

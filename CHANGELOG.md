@@ -1,3 +1,24 @@
+## 2.285.0
+
+### Added
+
+* Added a **Page move** request type to **Report to Global sysops/Requests** in page mode. It is for page moves that need an existing page at the destination title to be deleted first.
+* Added a **Destination page title** field, shown only when **Page move** is selected. The existing target field is the source title.
+* Added reason checkboxes for **Page move** (multiple can be selected): destination page is occupied by a redirect, destination page is an unnecessary duplicate, the existing destination page is an obstacle to the requested move, and other reason.
+* The report line names the destination page as the page to delete, states that it must be deleted before the move can proceed, and states that the source page should not be deleted. Selected reasons and the reporter's details follow after "Reason:".
+* Added the edit summary "Reporting page move for global sysops' attention".
+
+### Changed
+
+* Added `PAGE_MOVE` to `GLOBAL_SYSOPS_REPORT_REASONS` in `Tengu-reasons.js`.
+* `buildGSLineForTarget()` has a new branch for the page move type. Other request types are unchanged.
+
+### Notes
+
+* Validation on Start: the destination must not be empty, must be a valid MediaWiki title, and must differ from the source after normalisation. Selecting **Other reason** requires additional details. Multi-target runs are rejected for this request type, because each report needs its own destination.
+* The titles are submitted as typed, trimmed of surrounding whitespace. Normalisation is used only for validation.
+* The existing duplicate-report check compares the source title only. It does not search for the destination title.
+
 ## 2.284.0
 
 ### Added

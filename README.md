@@ -117,7 +117,7 @@ Only available in page mode.
 ### Report to Global sysops/Requests
 - Files a report on Meta-Wiki's Global sysops/Requests page.
 - **User mode** — reports an account, using `{{LockHide}}` with the reporting wiki's interwiki prefix. IP addresses use an interwiki-linked contributions page.
-- **Page mode** — reports a page for deletion, protection, or revision deletion, using an interwiki-linked page title.
+- **Page mode** — reports a page for deletion, protection, revision deletion, or page move, using an interwiki-linked page title. A page move report asks for deletion of the destination page only, so the source page is not reported for deletion. It requires a destination page title and a single target.
 - Quick-select reason checkboxes with an optional additional-details field.
 - Available on wikis within the scope of the global sysops service.
 

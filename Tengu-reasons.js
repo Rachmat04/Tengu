@@ -1609,6 +1609,25 @@ window.TenguReasons = {
           { id: "offensive", label: "Grossly offensive content" },
           { id: "spam", label: "Spam or promotional content" },
         ],
+        PAGE_MOVE: [
+          {
+            id: "movedestredirect",
+            label: "Destination page is occupied by a redirect",
+          },
+          {
+            id: "movedestduplicate",
+            label: "Destination page is an unnecessary duplicate",
+          },
+          {
+            id: "moveobstacle",
+            label:
+              "The existing destination page is an obstacle to the requested move",
+          },
+          {
+            id: "moveother",
+            label: "Other reason (add details below)",
+          },
+        ],
       },
 
       // Quick-select reasons for the "Report to Steward requests/Global"

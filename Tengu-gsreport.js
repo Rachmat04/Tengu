@@ -41,7 +41,9 @@
         const _gsLine = buildGSLineForTarget(targetVal, config);
         const reportGSSummary =
           (config.mode === "page"
-            ? "Reporting page for global sysops' attention"
+            ? config.reportGSPageType === "move"
+              ? "Reporting page move for global sysops' attention"
+              : "Reporting page for global sysops' attention"
             : "Reporting account for global sysops' attention") + toolTag;
         await submitGlobalSysopsReport(_gsLine, reportGSSummary, targetVal);
         addLog(
