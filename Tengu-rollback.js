@@ -14,7 +14,7 @@
  *
  * DEPENDENCIES:
  * Helpers passed in by Tengu.js: inspectRevisionMetadata,
- * buildQuickRevertSummaryText, apiPost, apiRollback, withToolTag, and
+ * buildRevertSummaryForRange, apiPost, apiRollback, withToolTag, and
  * formatApiError.
  *
  * REPOSITORY:
@@ -27,7 +27,7 @@
 
   function create(deps) {
     const inspectRevisionMetadata = deps.inspectRevisionMetadata;
-    const buildQuickRevertSummaryText = deps.buildQuickRevertSummaryText;
+    const buildRevertSummaryForRange = deps.buildRevertSummaryForRange;
     const apiPost = deps.apiPost;
     const apiRollback = deps.apiRollback;
     const withToolTag = deps.withToolTag;
@@ -39,13 +39,8 @@
       const toolTag = callbacks.toolTag;
 
       // --- MediaInfo / structured data check ---
-      const {
-        mediainfoNeedsRevert,
-        goodMediaInfo,
-        pageId,
-        pageContentModel,
-        previousEditorUser,
-      } = await inspectRevisionMetadata(info);
+      const { mediainfoNeedsRevert, goodMediaInfo, pageId, pageContentModel } =
+        await inspectRevisionMetadata(info);
 
       // ZObjects (Wikifunctions content model "zobject") are stored as JSON
       // and cannot be reliably reverted via action=edit undo, since the undo
@@ -63,25 +58,13 @@
       let standardRevertSuccess = false;
       let standardErr = null;
 
-      // Links to the full diff between the revision immediately before the
-      // reverted edit(s) and the latest reverted revision, using MediaWiki's
-      // two-ID Special:Diff/<oldid>/<diffid> form, rather than the single-ID
-      // form (Special:Diff/<diffid>), which only shows that one revision's
-      // individual change against its immediate parent. Falls back to the
-      // single-ID form when no parent revision is known (info.oldestParent is
-      // unset).
-      const revertedRevId = info.latest;
-      const diffLinkTarget = info.oldestParent
-        ? `${info.oldestParent}/${revertedRevId}`
-        : `${revertedRevId}`;
-
       const revertSummaryStr = withToolTag(
-        buildQuickRevertSummaryText(
+        await buildRevertSummaryForRange(
           targetVal,
-          diffLinkTarget,
+          info.latest,
+          info.oldestParent,
           config.rollbackReason,
           config.rollbackShow,
-          previousEditorUser,
           config.rollbackMethod === "undo" ? "undo" : "rollback",
         ),
         toolTag,

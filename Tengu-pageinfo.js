@@ -663,27 +663,21 @@
                 action: "query",
                 list: "backlinks",
                 bltitle: pageName,
-                bllimit: 100,
+                bllimit: "max",
                 formatversion: 2,
               }),
               apiGet({
                 action: "query",
                 list: "embeddedin",
                 eititle: pageName,
-                eilimit: 100,
+                eilimit: "max",
                 formatversion: 2,
-              }).catch(function () {
-                return null;
               }),
             ]);
             const linkEntries = (data.query && data.query.backlinks) || [];
             const embedEntries =
-              (embedData && embedData.query && embedData.query.embeddedin) ||
-              [];
-            const hasMore = !!(
-              data.continue ||
-              (embedData && embedData.continue)
-            );
+              (embedData.query && embedData.query.embeddedin) || [];
+            const hasMore = !!(data.continue || embedData.continue);
             const entryMap = new Map();
             linkEntries.forEach(function (p) {
               entryMap.set(p.title, {
@@ -753,7 +747,7 @@
               noteEl.className = "tng-help";
               noteEl.style.marginTop = "6px";
               const notePre = document.createTextNode(
-                "Showing up to the first 100 links and 100 transclusions. Visit ",
+                "Showing only as many links and transclusions as the API returns in one request. Visit ",
               );
               const noteLink = document.createElement("a");
               noteLink.href = mw.util.getUrl(wlhSpecialTitle);

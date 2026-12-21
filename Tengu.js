@@ -2,7 +2,7 @@
  * ============================================================================
  * Tengu — 天狗
  * All-in-one wiki moderation tool — Main script
- * Version 2.285.0
+ * Version 2.286.0
  * ============================================================================
  * PURPOSE:
  * An all-in-one moderation script for MediaWiki that streamlines user blocking,
@@ -222,6 +222,7 @@ $(function () {
         translateDurationId,
         makeDisplaySection,
         getLogIdSuffix,
+        addSectionHeaderHelp,
       } = window.TenguDOM.create();
 
       // The ✨ "Fix links in reason" helpers were MOVED to
@@ -280,6 +281,8 @@ $(function () {
         revisionsContentIdentical,
         fetchCurrentRevisionId,
         findRollbackFallbackRevisions,
+        fetchParentRevisionId,
+        buildRevertSummaryForRange,
       } = window.TenguRevert.create({
         apiGet: apiGet,
         useIndonesian: useIndonesian,
@@ -604,7 +607,7 @@ $(function () {
         const { revertPageTarget: revertPageTargetCore } =
           window.TenguRollback.create({
             inspectRevisionMetadata: inspectRevisionMetadata,
-            buildQuickRevertSummaryText: buildQuickRevertSummaryText,
+            buildRevertSummaryForRange: buildRevertSummaryForRange,
             apiPost: apiPost,
             apiRollback: apiRollback,
             withToolTag: withToolTag,
@@ -4992,6 +4995,10 @@ $(function () {
             sectionBody: bodyGS,
             enableChk: chkGS,
           } = makeSection("Report to Global sysops/Requests", "🚩", false);
+          addSectionHeaderHelp(
+            secGS,
+            "Submitted directly to Meta-Wiki's Global sysops/Requests page. Select at least one reason, or add details.",
+          );
 
           const divGSStatus = document.createElement("div");
           divGSStatus.className = "tng-status-note tng-status-note-loading";
@@ -5172,12 +5179,6 @@ $(function () {
           );
           bodyGS.appendChild(rowGSDetails);
 
-          const helpGSDetails = document.createElement("div");
-          helpGSDetails.className = "tng-help";
-          helpGSDetails.textContent =
-            "Submitted directly to Meta-Wiki's Global sysops/Requests page. Select at least one reason above, or add details here.";
-          bodyGS.appendChild(helpGSDetails);
-
           body.appendChild(secGS);
 
           // Reversible lock for this section, driven by whether the current wiki
@@ -5250,6 +5251,10 @@ $(function () {
             sectionBody: bodySRG,
             enableChk: chkSRG,
           } = makeSection("Report to Steward requests/Global", "📌", false);
+          addSectionHeaderHelp(
+            secSRG,
+            "Submitted directly to Meta-Wiki's Steward requests/Global page. Select at least one reason, or add details.",
+          );
 
           const divSRGStatus = document.createElement("div");
           divSRGStatus.className = "tng-status-note tng-status-note-inactive";
@@ -5353,12 +5358,6 @@ $(function () {
             wrapReasonInputWithLinkFix(inputSRGDetails, true),
           );
           bodySRG.appendChild(rowSRGDetails);
-
-          const helpSRGDetails = document.createElement("div");
-          helpSRGDetails.className = "tng-help";
-          helpSRGDetails.textContent =
-            "Submitted directly to Meta-Wiki's Steward requests/Global page. Select at least one reason above, or add details here.";
-          bodySRG.appendChild(helpSRGDetails);
 
           body.appendChild(secSRG);
 
@@ -11146,14 +11145,14 @@ $(function () {
             // not require the rollback right; only the edit right is
             // needed.
             const summary =
-              buildQuickRevertSummaryText(
+              (await buildRevertSummaryForRange(
                 targetUser || "",
-                diffLinkTarget,
+                revId,
+                await fetchParentRevisionId(revId),
                 selectedReason,
                 selectedShowUsername,
-                null,
                 "undo",
-              ) + toolTag;
+              )) + toolTag;
             const undoResult = await apiPost({
               action: "edit",
               title: pageTitle,
@@ -11188,15 +11187,26 @@ $(function () {
             // Rollback section (see buildRevertSummaryText() in work()) —
             // instead of the inline-only buildQuickActionSummaryText(),
             // so the edit summary is identical between the two entry points.
+            // Reads the range before the rollback changes the history. A
+            // failed lookup only shortens the summary; rollback still runs.
+            let range = null;
+            try {
+              range = await findRollbackFallbackRevisions(
+                pageTitle,
+                targetUser,
+              );
+            } catch (e) {
+              // Falls back to the clicked revision below.
+            }
             const summary =
-              buildQuickRevertSummaryText(
+              (await buildRevertSummaryForRange(
                 targetUser || "",
-                diffLinkTarget,
+                range ? range.latestRevId : revId,
+                range ? range.oldestParent : null,
                 selectedReason,
                 selectedShowUsername,
-                null,
                 "rollback",
-              ) + toolTag;
+              )) + toolTag;
             const rbParams = { summary: summary };
             if (selectedBot) rbParams.markbot = 1;
             let rolledBackRevId = null;

@@ -172,6 +172,34 @@
   background: #e8e4dc;
 }
 
+/* Explanatory text inside a section header */
+.tng-section-header--with-help > .tng-checkrow {
+  flex-shrink: 0;
+}
+.tng-section-header-help {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.78em;
+  font-weight: 400;
+  line-height: 1.35;
+  color: #54595d;
+}
+.tng-theme-dark .tng-section-header-help {
+  color: #a2a9b1;
+}
+@media (max-width: 600px) {
+  .tng-section-header--with-help {
+    flex-wrap: wrap;
+  }
+  .tng-section-header--with-help > .tng-checkrow {
+    flex-shrink: 1;
+  }
+  .tng-section-header-help {
+    order: 1;
+    flex-basis: 100%;
+  }
+}
+
 /* --- Form rows --- */
 .tng-row {
   display: flex;

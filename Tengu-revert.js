@@ -13,8 +13,9 @@
  * CONSUMER AND EXPOSED INTERFACE:
  * Loaded by [[Pengguna:Rachmat04/Tengu.js]]. Exposes
  * window.TenguRevert.create(deps), which returns an object containing
- * buildQuickRevertSummaryText, revisionsContentIdentical,
- * fetchCurrentRevisionId and findRollbackFallbackRevisions.
+ * buildQuickRevertSummaryText, buildRevertSummaryForRange,
+ * fetchParentRevisionId, revisionsContentIdentical, fetchCurrentRevisionId
+ * and findRollbackFallbackRevisions.
  *
  * DEPENDENCIES:
  * MediaWiki globals (mw.config) and the helpers passed in by Tengu.js:
@@ -188,7 +189,71 @@
         return { latestRevId, oldestParent };
       }
 
+      // Returns the parent revision ID of a revision, or null when it cannot
+      // be determined or the revision created the page.
+      async function fetchParentRevisionId(revId) {
+        try {
+          const data = await apiGet({
+            action: "query",
+            prop: "revisions",
+            revids: revId,
+            rvprop: "ids",
+            formatversion: 2,
+          });
+          const page = data.query && data.query.pages && data.query.pages[0];
+          const rev = page && page.revisions && page.revisions[0];
+          return (rev && rev.parentid) || null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      // Builds the rollback or undo summary for a range of revisions. Used by
+      // both the main window and the inline actions, so the diff link and
+      // wording are the same. The tool tag is added by the caller.
+      async function buildRevertSummaryForRange(
+        targetUser,
+        latestRevId,
+        parentRevId,
+        reason,
+        showUsername,
+        variant,
+      ) {
+        let previousEditorUser = null;
+        // The previous editor only appears when there is no reason and the
+        // username is shown, so the lookup is skipped otherwise.
+        if (parentRevId && !reason && showUsername) {
+          try {
+            const data = await apiGet({
+              action: "query",
+              prop: "revisions",
+              revids: parentRevId,
+              rvprop: "user",
+              formatversion: 2,
+            });
+            const page = data.query && data.query.pages && data.query.pages[0];
+            const rev = page && page.revisions && page.revisions[0];
+            previousEditorUser = (rev && rev.user) || null;
+          } catch (e) {
+            // The summary is still valid without the previous editor.
+          }
+        }
+        const diffLinkTarget = parentRevId
+          ? `${parentRevId}/${latestRevId}`
+          : `${latestRevId}`;
+        return buildQuickRevertSummaryText(
+          targetUser,
+          diffLinkTarget,
+          reason,
+          showUsername,
+          previousEditorUser,
+          variant,
+        );
+      }
+
       return {
+        fetchParentRevisionId: fetchParentRevisionId,
+        buildRevertSummaryForRange: buildRevertSummaryForRange,
         buildQuickRevertSummaryText: buildQuickRevertSummaryText,
         revisionsContentIdentical: revisionsContentIdentical,
         fetchCurrentRevisionId: fetchCurrentRevisionId,
