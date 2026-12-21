@@ -4995,11 +4995,7 @@ $(function () {
             sectionBody: bodyGS,
             enableChk: chkGS,
           } = makeSection("Report to Global sysops/Requests", "🚩", false);
-          addSectionHeaderHelp(
-            secGS,
-            "Submitted directly to Meta-Wiki's Global sysops/Requests page. Select at least one reason, or add details.",
-          );
-
+          
           const divGSStatus = document.createElement("div");
           divGSStatus.className = "tng-status-note tng-status-note-loading";
           divGSStatus.textContent =
@@ -5251,11 +5247,7 @@ $(function () {
             sectionBody: bodySRG,
             enableChk: chkSRG,
           } = makeSection("Report to Steward requests/Global", "📌", false);
-          addSectionHeaderHelp(
-            secSRG,
-            "Submitted directly to Meta-Wiki's Steward requests/Global page. Select at least one reason, or add details.",
-          );
-
+          
           const divSRGStatus = document.createElement("div");
           divSRGStatus.className = "tng-status-note tng-status-note-inactive";
           divSRGStatus.textContent =
