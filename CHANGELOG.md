@@ -6,7 +6,6 @@
 * The main window and inline actions now share `buildRevertSummaryForRange()` in `Tengu-revert.js`.
 * **What links here** now requests the API maximum for links and transclusions instead of 100. No pagination was added.
 * A failed transclusion request now shows the section error message instead of being ignored.
-* Moved the explanatory text for **Global sysops/Requests** and **Steward requests/Global** into the section headers.
 
 ### Notes
 
