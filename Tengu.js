@@ -2,7 +2,7 @@
  * ============================================================================
  * Tengu — 天狗
  * All-in-one wiki moderation tool — Main script
- * Version 2.287.0
+ * Version 2.287.1
  * ============================================================================
  * PURPOSE:
  * An all-in-one moderation script for MediaWiki that streamlines user blocking,
@@ -222,7 +222,6 @@ $(function () {
         translateDurationId,
         makeDisplaySection,
         getLogIdSuffix,
-        addSectionHeaderHelp,
       } = window.TenguDOM.create();
 
       // The ✨ "Fix links in reason" helpers were MOVED to

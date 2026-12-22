@@ -1,3 +1,14 @@
+## 2.287.1
+
+### Fixed
+
+* Fixed the ESLint `no-unused-vars` error for `addSectionHeaderHelp` in `Tengu.js`. The helper was destructured from `window.TenguDOM.create()` but never called.
+
+### Removed
+
+* Removed `addSectionHeaderHelp()` from `Tengu-dom.js`, including its entry in the header comment and in the returned object. No section used it.
+* Removed the related `.tng-section-header--with-help` and `.tng-section-header-help` styles from `Tengu.css`, including the dark mode and narrow-screen rules.
+
 ## 2.287.0
 
 ### Fixed

@@ -28,7 +28,6 @@
  *   - translateDurationId(duration)
  *   - makeDisplaySection(title, icon)
  *   - getLogIdSuffix(result, moduleKey)
- *   - addSectionHeaderHelp(section, text)
  *
  * DEPENDENCIES:
  * Browser DOM APIs and styles defined in [[Pengguna:Rachmat04/Tengu.css]].
@@ -347,17 +346,6 @@
         return { section, sectionBody, enableChk };
       }
 
-      // Adds short explanatory text inside a section header, between the
-      // title and the padlock or chevron.
-      function addSectionHeaderHelp(section, text) {
-        const hdr = section.querySelector(".tng-section-header");
-        const help = document.createElement("span");
-        help.className = "tng-section-header-help";
-        help.textContent = text;
-        hdr.classList.add("tng-section-header--with-help");
-        hdr.insertBefore(help, hdr.querySelector(".tng-section-arrow"));
-      }
-
       // Displays a validation error directly within the target input field.
       // Applies an error border and sets the placeholder to the message text,
       // then reverts automatically after 5 seconds or when the user types.
@@ -504,7 +492,6 @@
         translateDurationId: translateDurationId,
         makeDisplaySection: makeDisplaySection,
         getLogIdSuffix: getLogIdSuffix,
-        addSectionHeaderHelp: addSectionHeaderHelp,
       };
     },
   };
