@@ -93,7 +93,12 @@
       // the target is phrased differently in an older entry (e.g. a
       // different interwiki prefix), or very rarely flag a false positive if
       // the target string appears inside an unrelated bullet line.
-      async function submitGlobalSysopsReport(reportLine, summaryText, target) {
+      async function submitGlobalSysopsReport(
+        reportLine,
+        summaryText,
+        target,
+        prefix,
+      ) {
         const data = await foreignApiGet({
           action: "query",
           prop: "revisions",
@@ -112,12 +117,43 @@
             page.revisions[0].slots.main.content) ||
           "";
 
-        const escapedTarget = target.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        const dupRe = new RegExp("^\\*.*\\b" + escapedTarget + "\\b", "im");
-        if (dupRe.test(content)) {
+        // A report counts as a duplicate only when the target AND the
+        // project (the interwiki prefix, e.g. "w:id:") both match, so the
+        // same title on another project or language is a separate report.
+        // Spaces and underscores in the target are treated as equivalent.
+        const escapeRe = function (s) {
+          return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        };
+        const escapedTarget = escapeRe(target).replace(/[ _]/g, "[ _]");
+        const escapedPrefix = escapeRe(prefix || "");
+        // Matches [[:w:id:Title|...]] and [[:w:id:Special:Contributions/Name|...]].
+        const linkRe = new RegExp(
+          "\\[\\[\\s*:?\\s*" +
+            escapedPrefix +
+            "(?:Special:Contributions/)?" +
+            escapedTarget +
+            "\\s*(?:#[^|\\]]*)?(?:\\||\\]\\])",
+          "i",
+        );
+        // Matches {{LockHide|1=Name|2=w:id:}}; without a prefix, only
+        // entries that have no second parameter.
+        const lockRe = new RegExp(
+          "\\{\\{\\s*LockHide\\s*\\|\\s*(?:1\\s*=\\s*)?" +
+            escapedTarget +
+            "\\s*" +
+            (prefix
+              ? "\\|\\s*(?:2\\s*=\\s*)?" + escapedPrefix + "\\s*(?:\\||\\}\\})"
+              : "\\}\\}"),
+          "i",
+        );
+        const isDuplicate = content.split(/\r?\n/).some(function (line) {
+          return /^\*/.test(line) && (linkRe.test(line) || lockRe.test(line));
+        });
+        if (isDuplicate) {
           throw new Error(
             "a report for " +
               target +
+              (prefix ? " on " + prefix.replace(/:$/, "") : "") +
               " already appears to be open on Global sysops/Requests",
           );
         }

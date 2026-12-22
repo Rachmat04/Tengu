@@ -1,3 +1,22 @@
+## 2.287.0
+
+### Fixed
+
+* Fixed duplicate detection in **Report to Global sysops/Requests**. It compared only the page title or account name, so a page with the same title on a different project or language was flagged as a duplicate and the report was refused.
+* A report is now a duplicate only when the target and the project both match. The project is the interwiki prefix of the reporting wiki, such as `w:id:`. The same title on another project or subdomain is reported separately. The same page on the same project is still caught.
+
+### Changed
+
+* `submitGlobalSysopsReport()` in `Tengu-reports.js` has a fourth parameter, `prefix`. `Tengu-gsreport.js` passes `getInterwikiPrefix()`, which `Tengu.js` now supplies to the module.
+* The check reads only report lines that start with `*`. It matches page links (`[[:w:id:Title|...]]`), contributions links (`[[:w:id:Special:Contributions/Name|...]]`) and `{{LockHide|1=Name|2=w:id:}}`. Spaces and underscores in the target are equivalent.
+* The failure message now names the project when a prefix is known.
+
+### Notes
+
+* Existing entries written in another format, such as a bare external URL, may be no longer matched, because the project cannot be read from them.
+* If the wiki has no known interwiki prefix, only entries without a prefix may be compared.
+* In a page move report, the check still uses the source title only.
+
 ## 2.286.0
 
 ### Changed

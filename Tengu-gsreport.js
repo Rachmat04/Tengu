@@ -13,8 +13,9 @@
  *
  * DEPENDENCIES:
  * Passed via deps by Tengu.js: buildGSLineForTarget (from Tengu-gsline.js),
- * submitGlobalSysopsReport (from Tengu-reports.js), and formatApiError (from
- * Tengu-dom.js). No direct dependencies on Tengu.js internals.
+ * submitGlobalSysopsReport (from Tengu-reports.js), getInterwikiPrefix, and
+ * formatApiError (from Tengu-dom.js). No direct dependencies on Tengu.js
+ * internals.
  *
  * REPOSITORY:
  * https://github.com/Rachmat04/Tengu
@@ -27,6 +28,7 @@
   function create(deps) {
     const buildGSLineForTarget = deps.buildGSLineForTarget;
     const submitGlobalSysopsReport = deps.submitGlobalSysopsReport;
+    const getInterwikiPrefix = deps.getInterwikiPrefix;
     const formatApiError = deps.formatApiError;
 
     async function reportTargetToGS(targetVal, config, ctx) {
@@ -45,7 +47,12 @@
               ? "Reporting page move for global sysops' attention"
               : "Reporting page for global sysops' attention"
             : "Reporting account for global sysops' attention") + toolTag;
-        await submitGlobalSysopsReport(_gsLine, reportGSSummary, targetVal);
+        await submitGlobalSysopsReport(
+          _gsLine,
+          reportGSSummary,
+          targetVal,
+          getInterwikiPrefix(),
+        );
         addLog(
           `[Report] Completed: "${targetVal}" submitted to Global sysops/Requests`,
         );

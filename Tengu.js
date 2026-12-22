@@ -2,7 +2,7 @@
  * ============================================================================
  * Tengu — 天狗
  * All-in-one wiki moderation tool — Main script
- * Version 2.286.0
+ * Version 2.287.0
  * ============================================================================
  * PURPOSE:
  * An all-in-one moderation script for MediaWiki that streamlines user blocking,
@@ -498,6 +498,7 @@ $(function () {
         const { reportTargetToGS: reportTargetToGSCore } =
           window.TenguGSReport.create({
             buildGSLineForTarget: buildGSLineForTargetCore,
+            getInterwikiPrefix: getInterwikiPrefix,
             submitGlobalSysopsReport: submitGlobalSysopsReport,
             formatApiError: formatApiError,
           });
@@ -4995,7 +4996,7 @@ $(function () {
             sectionBody: bodyGS,
             enableChk: chkGS,
           } = makeSection("Report to Global sysops/Requests", "🚩", false);
-          
+
           const divGSStatus = document.createElement("div");
           divGSStatus.className = "tng-status-note tng-status-note-loading";
           divGSStatus.textContent =
@@ -5247,7 +5248,7 @@ $(function () {
             sectionBody: bodySRG,
             enableChk: chkSRG,
           } = makeSection("Report to Steward requests/Global", "📌", false);
-          
+
           const divSRGStatus = document.createElement("div");
           divSRGStatus.className = "tng-status-note tng-status-note-inactive";
           divSRGStatus.textContent =
