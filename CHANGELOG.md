@@ -1,3 +1,17 @@
+## 2.288.0
+
+### Added
+
+* Added detection of CAPTCHA challenges in edit responses. Before, an `action=edit` response containing a CAPTCHA challenge had no `error` field, so Tengu logged the edit as successful although nothing was saved.
+* `apiPost()` in `Tengu-api.js` now rejects such a response with a `captcha:` message. The existing handlers log it as a failure and count it as an error, so the final status no longer reports success. This covers undo (including rollback that falls back to undo), the inline undo, rollback and restore actions, talk page notifications, unlinking, category member edits, redirect fixes and double-redirect fixes.
+* The edit calls to Meta-Wiki in `Tengu-reports.js` (Global sysops/Requests, Steward requests/Global and Steward requests/Permissions) now apply the same check.
+* `formatApiError()` in `Tengu-dom.js` adds a message that the operation was not completed and that user action is required, because Tengu cannot solve a CAPTCHA.
+
+### Notes
+
+* `action=rollback` and other non-edit write actions are not changed, as no CAPTCHA field is known for them. `wbeditentity` is also not covered.
+* A CAPTCHA on a talk page notification is logged as a warning, as for other notification failures. The main action is not reported as failed.
+
 ## 2.287.1
 
 ### Fixed

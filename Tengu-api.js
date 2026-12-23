@@ -6,6 +6,8 @@
  * PURPOSE:
  * Provides a shared mw.Api instance, promisified request wrappers (apiGet,
  * apiPost, apiRollback), and the pageExists() helper used across Tengu.js.
+ * apiPost() rejects with a "captcha:" message when an edit response contains
+ * a CAPTCHA challenge, so the caller reports the edit as not completed.
  *
  * CONSUMER AND EXPOSED INTERFACE:
  * Loaded by [[Pengguna:Rachmat04/Tengu.js]]. Exposes window.TenguAPI.create(),
@@ -26,6 +28,20 @@
   function create() {
     const api = new mw.Api();
 
+    // Message used when the API answers an edit with a CAPTCHA challenge.
+    // The "captcha:" prefix is recognised by formatApiError() in Tengu-dom.js.
+    const CAPTCHA_MESSAGE =
+      "captcha: the API returned a CAPTCHA challenge, so the edit was not saved";
+
+    // action=edit is expected to answer a CAPTCHA challenge with
+    // HTTP 200, edit.result = "Failure" and an edit.captcha object, and no
+    // "error" field. mw.Api therefore calls .done() for such a response, so
+    // the response has to be inspected here.
+    function hasCaptchaChallenge(result) {
+      const edit = result && result.edit;
+      return !!(edit && edit.captcha);
+    }
+
     const apiGet = (params) =>
       new Promise((resolve, reject) => {
         api
@@ -45,7 +61,13 @@
       new Promise((resolve, reject) => {
         api
           .postWithEditToken(params)
-          .done(resolve)
+          .done(function (result) {
+            if (hasCaptchaChallenge(result)) {
+              reject(CAPTCHA_MESSAGE);
+            } else {
+              resolve(result);
+            }
+          })
           .fail((code, err) =>
             reject(
               code +

@@ -378,6 +378,14 @@
       // revdel, or oversight operations.
       function formatApiError(rawError) {
         const e = String(rawError);
+        // CAPTCHA challenge (see Tengu-api.js and Tengu-reports.js). Tengu
+        // cannot solve it, so the operation was not completed.
+        if (e.startsWith("captcha:")) {
+          return (
+            e +
+            ". The operation was not completed. User action is required: Tengu cannot solve CAPTCHAs, so complete this edit manually in the browser, then try again."
+          );
+        }
         const permissionCodes = [
           "permissiondenied",
           "noedit",

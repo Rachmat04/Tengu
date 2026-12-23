@@ -57,6 +57,17 @@
         });
       }
 
+      // Returns a "captcha:" rejection message when an edit response contains
+      // a CAPTCHA challenge, or null otherwise. Same check and message as
+      // Tengu-api.js. [Unverified] The response shape (edit.captcha) has not
+      // been confirmed against a live wiki.
+      function captchaRejection(result) {
+        const edit = result && result.edit;
+        return edit && edit.captcha
+          ? "captcha: the API returned a CAPTCHA challenge, so the edit was not saved"
+          : null;
+      }
+
       // Fetches a promisified GET response from Meta-Wiki via
       // mw.ForeignApi. Used to read page content for duplicate-report
       // checks before submitting to a cross-wiki venue.
@@ -167,7 +178,11 @@
               appendtext: "\n" + reportLine,
               summary: summaryText,
             })
-            .done(resolve)
+            .done(function (result) {
+              const captcha = captchaRejection(result);
+              if (captcha) reject(captcha);
+              else resolve(result);
+            })
             .fail((code, err) =>
               reject(
                 code +
@@ -270,7 +285,11 @@
               text: newContent,
               summary: summaryText,
             })
-            .done(resolve)
+            .done(function (result) {
+              const captcha = captchaRejection(result);
+              if (captcha) reject(captcha);
+              else resolve(result);
+            })
             .fail((code, err) =>
               reject(
                 code +
@@ -466,7 +485,11 @@
               basetimestamp: rev.timestamp,
               nocreate: 1,
             })
-            .done(resolve)
+            .done(function (result) {
+              const captcha = captchaRejection(result);
+              if (captcha) reject(captcha);
+              else resolve(result);
+            })
             .fail((code, err) => {
               if (code === "editconflict") {
                 reject(
