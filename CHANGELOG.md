@@ -1,3 +1,19 @@
+## 2.290.0
+
+### Fixed
+
+* Fixed the oversight reasons added in v2.289.0 not appearing in any dropdown. `OVERSIGHT_REASONS` was returned by `Tengu-reasons.js`, but `Tengu.js` did not read it.
+* `Tengu.js` now reads `OVERSIGHT_REASONS`. Its two groups are added to the **Delete revisions** reason dropdown after the existing reasons. The empty "Other:" entry of that set is skipped, as the dropdown already has one.
+
+### Changed
+
+* The **Append** button beside reason dropdowns is now labelled ➕ and has an "Append the selected reason" tooltip.
+* The button now aligns with the bottom of the reason field (the dropdown) instead of sitting between the filter box and the dropdown (`.tng-reason-top` in `Tengu.css`).
+
+### Notes
+
+* The oversight reasons are always listed in the **Delete revisions** dropdown, not only when **Oversight (suppress)** is ticked. `makeFilteredSelect()` reads its option list once, so showing them conditionally would need a change to that helper.
+
 ## 2.289.0
 
 ### Added

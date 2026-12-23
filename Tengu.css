@@ -318,7 +318,7 @@
 .tng-reason-top {
   display: flex;
   gap: 6px;
-  align-items: center;
+  align-items: flex-end;
   width: 100%;
 }
 .tng-reason-top .tng-select-wrap {

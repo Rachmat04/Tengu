@@ -2,7 +2,7 @@
  * ============================================================================
  * Tengu — 天狗
  * All-in-one wiki moderation tool — Main script
- * Version 2.289.0
+ * Version 2.290.0
  * ============================================================================
  * PURPOSE:
  * An all-in-one moderation script for MediaWiki that streamlines user blocking,
@@ -172,6 +172,7 @@ $(function () {
       const SRG_REPORT_REASONS = tenguReasonsObj.SRG_REPORT_REASONS;
       const FIXREDIRECTS_REASONS = tenguReasonsObj.FIXREDIRECTS_REASONS;
       const MERGE_REASONS = tenguReasonsObj.MERGE_REASONS;
+      const OVERSIGHT_REASONS = tenguReasonsObj.OVERSIGHT_REASONS;
 
       // The warning messages and packages are Group 2 modules. They are read
       // inside setupFullTool() (see Section 05), after Group 2 has loaded.
@@ -4692,7 +4693,8 @@ $(function () {
             filter: filterUnblockReason,
           } = makeFilteredSelect(selUnblockReason);
           const inputUnblockReason = makeInput("Full reason to submit");
-          const btnUnblockAppend = makeBtn("Append", "quiet");
+          const btnUnblockAppend = makeBtn("➕", "quiet");
+          btnUnblockAppend.title = "Append the selected reason";
           btnUnblockAppend.className += " tng-btn-sm";
           btnUnblockAppend.addEventListener("click", function () {
             const cur = inputUnblockReason.value;
@@ -5376,7 +5378,8 @@ $(function () {
             filter: filterPagedelReason,
           } = makeFilteredSelect(selPagedelReason);
           const inputPagedelReason = makeInput("Full reason to submit");
-          const btnPagedelAppend = makeBtn("Append", "quiet");
+          const btnPagedelAppend = makeBtn("➕", "quiet");
+          btnPagedelAppend.title = "Append the selected reason";
           btnPagedelAppend.className += " tng-btn-sm";
           btnPagedelAppend.addEventListener("click", function () {
             const cur = inputPagedelReason.value;
@@ -5554,9 +5557,11 @@ $(function () {
           );
           inputPagedelProtectRecreationReason.disabled = true;
           const btnPagedelProtectRecreationReasonAppend = makeBtn(
-            "Append",
+            "➕",
             "quiet",
           );
+          btnPagedelProtectRecreationReasonAppend.title =
+            "Append the selected reason";
           btnPagedelProtectRecreationReasonAppend.className += " tng-btn-sm";
           btnPagedelProtectRecreationReasonAppend.addEventListener(
             "click",
@@ -5645,7 +5650,8 @@ $(function () {
             filter: filterUndeleteReason,
           } = makeFilteredSelect(selUndeleteReason);
           const inputUndeleteReason = makeInput("Full reason to submit");
-          const btnUndeleteAppend = makeBtn("Append", "quiet");
+          const btnUndeleteAppend = makeBtn("➕", "quiet");
+          btnUndeleteAppend.title = "Append the selected reason";
           btnUndeleteAppend.className += " tng-btn-sm";
           btnUndeleteAppend.addEventListener("click", function () {
             const cur = inputUndeleteReason.value;
@@ -6079,7 +6085,8 @@ $(function () {
             filter: filterMovePageReason,
           } = makeFilteredSelect(selMovePageReason);
           const inputMovePageReason = makeInput("Full reason to submit");
-          const btnMovePageAppend = makeBtn("Append", "quiet");
+          const btnMovePageAppend = makeBtn("➕", "quiet");
+          btnMovePageAppend.title = "Append the selected reason";
           btnMovePageAppend.className += " tng-btn-sm";
           btnMovePageAppend.addEventListener("click", function () {
             const cur = inputMovePageReason.value;
@@ -6410,7 +6417,8 @@ $(function () {
             filter: filterMoveSandboxReason,
           } = makeFilteredSelect(selMoveSandboxReason);
           const inputMoveSandboxReason = makeInput("Full reason to submit");
-          const btnMoveSandboxAppend = makeBtn("Append", "quiet");
+          const btnMoveSandboxAppend = makeBtn("➕", "quiet");
+          btnMoveSandboxAppend.title = "Append the selected reason";
           btnMoveSandboxAppend.className += " tng-btn-sm";
           btnMoveSandboxAppend.addEventListener("click", function () {
             const cur = inputMoveSandboxReason.value;
@@ -7146,7 +7154,8 @@ $(function () {
             filter: filterProtectReason,
           } = makeFilteredSelect(selProtectReason);
           const inputProtectReason = makeInput("Full reason to submit");
-          const btnProtectAppend = makeBtn("Append", "quiet");
+          const btnProtectAppend = makeBtn("➕", "quiet");
+          btnProtectAppend.title = "Append the selected reason";
           btnProtectAppend.className += " tng-btn-sm";
           btnProtectAppend.addEventListener("click", function () {
             const cur = inputProtectReason.value;
@@ -7308,7 +7317,8 @@ $(function () {
             "Full reason to submit",
           );
           inputProtectRecreationReason.disabled = true;
-          const btnProtectRecreationReasonAppend = makeBtn("Append", "quiet");
+          const btnProtectRecreationReasonAppend = makeBtn("➕", "quiet");
+          btnProtectRecreationReasonAppend.title = "Append the selected reason";
           btnProtectRecreationReasonAppend.className += " tng-btn-sm";
           btnProtectRecreationReasonAppend.addEventListener(
             "click",
@@ -7449,7 +7459,8 @@ $(function () {
             filter: filterFixRedirectsReason,
           } = makeFilteredSelect(selFixRedirectsReason);
           const inputFixRedirectsReason = makeInput("Full reason to submit");
-          const btnFixRedirectsAppend = makeBtn("Append", "quiet");
+          const btnFixRedirectsAppend = makeBtn("➕", "quiet");
+          btnFixRedirectsAppend.title = "Append the selected reason";
           btnFixRedirectsAppend.className += " tng-btn-sm";
           btnFixRedirectsAppend.addEventListener("click", function () {
             const cur = inputFixRedirectsReason.value;
@@ -7507,13 +7518,20 @@ $(function () {
           bodyRevdel.appendChild(checksRevdel);
           const { row: rowRevdelReason, field: fieldRevdelReason } =
             makeRow("Reason");
+          // The oversight reasons are added as groups. Their own empty
+          // "Other:" entry is skipped, since one is already added here.
           const selRevdelReason = makeSelect(
-            [{ value: "", label: "Other:" }].concat(REVDEL_REASONS),
+            [{ value: "", label: "Other:" }].concat(REVDEL_REASONS).concat(
+              (OVERSIGHT_REASONS || []).filter(function (r) {
+                return !!r.group;
+              }),
+            ),
           );
           const { wrap: filteredWrapRevdelReason, filter: filterRevdelReason } =
             makeFilteredSelect(selRevdelReason);
           const inputRevdelReason = makeInput("Full reason to submit");
-          const btnRevdelAppend = makeBtn("Append", "quiet");
+          const btnRevdelAppend = makeBtn("➕", "quiet");
+          btnRevdelAppend.title = "Append the selected reason";
           btnRevdelAppend.className += " tng-btn-sm";
           btnRevdelAppend.addEventListener("click", function () {
             const cur = inputRevdelReason.value;
