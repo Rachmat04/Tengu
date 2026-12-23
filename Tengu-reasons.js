@@ -1173,6 +1173,76 @@ window.TenguReasons = {
         },
       ],
 
+      OVERSIGHT_REASONS: [
+        {
+          value: "",
+          label: "Other:",
+        },
+        {
+          group:
+            "Oversight: Suppression of private information and libellous defamation",
+          items: [
+            {
+              value: v(
+                "User edited while logged out, revealing IP data linked to a temporary account",
+                "Pengguna menyunting dalam keadaan keluar log sehingga menampilkan data IP yang tertaut ke akun sementara",
+              ),
+              label:
+                "User edited while logged out, revealing IP data linked to a temporary account",
+            },
+            {
+              value: v(
+                "Disclosure of non-public identifying or personal information",
+                "Pengungkapan informasi pribadi atau identitas yang tidak bersifat publik",
+              ),
+              label:
+                "Disclosure of non-public identifying or personal information",
+            },
+            {
+              value: v(
+                "Disclosure of information about an apparent minor",
+                "Pengungkapan informasi mengenai seseorang yang tampaknya masih di bawah umur",
+              ),
+              label: "Disclosure of information about an apparent minor",
+            },
+            {
+              value: v(
+                "Potentially libellous or defamatory content",
+                "Konten yang berpotensi memfitnah atau mencemarkan nama baik",
+              ),
+              label: "Potentially libellous/defamatory",
+            },
+          ],
+        },
+        {
+          group: "Oversight: Other necessary reasons",
+          items: [
+            {
+              value: v(
+                "Other defamation or personal information issues",
+                "Masalah pencemaran nama baik atau informasi pribadi lainnya",
+              ),
+              label: "Other defamation/personal information issues",
+            },
+            {
+              value: v(
+                "Threats of violence or self-harm directed at specific and identifiable places or individuals",
+                "Ancaman kekerasan atau tindakan menyakiti diri sendiri yang ditujukan kepada tempat atau individu yang spesifik dan dapat diidentifikasi",
+              ),
+              label:
+                "Threats of violence or self-harm directed at specific and identifiable places or individuals",
+            },
+            {
+              value: v(
+                "Copyright violation on advice of WMF counsel",
+                "Pelanggaran hak cipta atas saran penasihat hukum WMF",
+              ),
+              label: "Copyright violation on advice of WMF counsel",
+            },
+          ],
+        },
+      ],
+
       UNDELETE_REASONS: [
         {
           value: "",

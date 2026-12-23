@@ -2,11 +2,12 @@
  * ============================================================================
  * Tengu — 天狗
  * All-in-one wiki moderation tool — Main script
- * Version 2.288.0
+ * Version 2.289.0
  * ============================================================================
  * PURPOSE:
  * An all-in-one moderation script for MediaWiki that streamlines user blocking,
- * rollbacks, page deletions, page undeletions, page protections, and revision deletions from a single interface.
+ * user notices, rollbacks, page deletions, page undeletions, page protections,
+ * page moves, and revision deletions from a single interface.
  *
  * CONSUMER AND EXPOSED INTERFACE:
  * Loaded by users through mw.loader.load() (see README.md). Exposes no

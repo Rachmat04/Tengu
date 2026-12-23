@@ -1,3 +1,11 @@
+## 2.289.0
+
+### Added
+
+* Added `OVERSIGHT_REASONS` to `Tengu-reasons.js` with bilingual (`en-GB` and Indonesian) preset reasons for oversight actions, grouped into two categories:
+  * **Oversight: Suppression of private information and libellous defamation** (user edited while logged out revealing IP data linked to a temporary account, disclosure of non-public identifying or personal information, disclosure of information about an apparent minor, and potentially libellous/defamatory content).
+  * **Oversight: Other necessary reasons** (other defamation/personal information issues, threats of violence or self-harm directed at specific and identifiable places or individuals, and copyright violation on advice of WMF counsel).
+
 ## 2.288.0
 
 ### Added
