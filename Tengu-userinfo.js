@@ -708,12 +708,15 @@
         if (previousNamesBody) {
           (async function () {
             const chain = [];
+            // Maps a username to the timestamp of the rename that created it.
+            const renamedAt = {};
             const seen = new Set([username]);
             let currentName = username;
             let initialLookupFailed = false;
 
             while (currentName) {
               let oldUser = null;
+              let oldTs = null;
               try {
                 const data = await foreignApiGet({
                   action: "query",
@@ -729,6 +732,7 @@
                   const params = e.params || {};
                   if (params.newuser === currentName && params.olduser) {
                     oldUser = params.olduser;
+                    oldTs = e.timestamp || null;
                     break;
                   }
                 }
@@ -737,6 +741,7 @@
                     const params = e.params || {};
                     if (params.olduser) {
                       oldUser = params.olduser;
+                      oldTs = e.timestamp || null;
                       break;
                     }
                   }
@@ -747,6 +752,7 @@
               }
 
               if (oldUser && !seen.has(oldUser)) {
+                renamedAt[currentName] = oldTs;
                 chain.push(oldUser);
                 seen.add(oldUser);
                 currentName = oldUser;
@@ -760,13 +766,45 @@
               previousNamesBody.textContent =
                 "Could not load previous usernames.";
             } else if (chain.length) {
+              const names = chain.slice().reverse().concat(username);
               previousNamesBody.className = "tng-info-value";
-              previousNamesBody.textContent =
-                chain.slice().reverse().concat(username).join(" → ") + " ";
-              const currentLabelEl = document.createElement("span");
-              currentLabelEl.className = "tng-info-current-label";
-              currentLabelEl.textContent = "(current)";
-              previousNamesBody.appendChild(currentLabelEl);
+              previousNamesBody.textContent = "";
+              names.forEach(function (name, i) {
+                if (i > 0) {
+                  previousNamesBody.appendChild(document.createTextNode(" → "));
+                }
+                // The username is a separate, monospace element, so brackets
+                // in a username cannot be mistaken for the details after it.
+                const nameEl = document.createElement("span");
+                nameEl.className = "tng-info-username";
+                nameEl.textContent = name;
+                previousNamesBody.appendChild(nameEl);
+
+                const details = [];
+                if (i > 0) {
+                  // The rename that created this name. The oldest name has
+                  // no such entry, so it gets no rename details.
+                  const ts = renamedAt[name];
+                  const tsValid = ts && !isNaN(new Date(ts).getTime());
+                  if (tsValid) {
+                    const rel = fmtRelative(ts);
+                    details.push(
+                      "renamed on " +
+                        fmtTimestamp(ts) +
+                        (rel ? " (" + rel + ")" : ""),
+                    );
+                  } else {
+                    details.push("renamed; date unavailable");
+                  }
+                }
+                if (i === names.length - 1) details.push("current");
+                if (details.length) {
+                  const detailEl = document.createElement("span");
+                  detailEl.className = "tng-info-rename-detail";
+                  detailEl.textContent = " (" + details.join("; ") + ")";
+                  previousNamesBody.appendChild(detailEl);
+                }
+              });
             } else {
               previousNamesBody.className = "tng-info-empty";
               previousNamesBody.textContent = "No previous usernames found.";

@@ -1,3 +1,16 @@
+## 2.293.0
+
+### Changed
+
+* **Previous usernames** in **Account info** (user mode) now shows the rename date for every rename. Each name after the oldest is followed by "(renamed on [date] ([relative time]))", and the current username is marked "current", for example: `ABC → DEF (renamed on Wed, 04 Nov 2015 00:28:36 UTC (11 years ago)) → GHI (renamed on Wed, 04 Nov 2016 00:28:36 UTC (10 years ago); current)`.
+* Replaced `.tng-info-current-label` with `.tng-info-username` and `.tng-info-rename-detail` in `Tengu.css`, with a dark mode variant.
+
+### Notes
+
+* The date comes from the `timestamp` of the `gblrename` log entry that created each name. `timestamp` was already requested in `leprop`, so no extra API call was added.
+* If an entry has no valid timestamp, the row reads "renamed; date unavailable". No date is inferred.
+* The oldest name has no rename details, because no rename created it.
+
 ## 2.292.0
 
 ### Changed
