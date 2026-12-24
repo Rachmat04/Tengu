@@ -5,7 +5,8 @@
  * ============================================================================
  * PURPOSE:
  * Provides the modal overlay stack, light/dark theme management, keyboard
- * close/fail-safe listeners, and dialogue frame builder used across Tengu.
+ * close/fail-safe listeners, dialogue frame builder used across Tengu, and the
+ * seasonal decoration shown on the main window.
  *
  * CONSUMER AND EXPOSED INTERFACE:
  * Loaded by [[Pengguna:Rachmat04/Tengu.js]] before initialisation. Exposes
@@ -146,6 +147,159 @@
         }
       }
 
+      // Returns the season for the current month (northern-hemisphere
+      // convention): winter Dec–Feb, spring Mar–May, summer Jun–Aug,
+      // autumn Sep–Nov.
+      function getSeason() {
+        const month = new Date().getMonth();
+        if (month === 11 || month <= 1) return "winter";
+        if (month <= 4) return "spring";
+        if (month <= 7) return "summer";
+        return "autumn";
+      }
+
+      // Returns the SVG markup for one small seasonal motif. All shapes use
+      // currentColor, so the colour comes from .tng-season-* in Tengu.css.
+      function seasonMotif(season, i, x, y, s) {
+        const t = "translate(" + x + " " + y + ") scale(" + s + ")";
+        const rot = (i * 53) % 360;
+        let k;
+        let out;
+        if (season === "winter") {
+          return (
+            '<g transform="' +
+            t +
+            " rotate(" +
+            i * 15 +
+            ')" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round">' +
+            '<path d="M-6 0H6M-3 -5.2L3 5.2M-3 5.2L3 -5.2"/></g>'
+          );
+        }
+        if (season === "spring") {
+          if (i % 2 === 0) {
+            out =
+              '<g transform="' +
+              t +
+              " rotate(" +
+              rot +
+              ')" fill="currentColor"><g fill-opacity=".55">';
+            for (k = 0; k < 5; k++) {
+              out +=
+                '<ellipse cx="0" cy="-3.6" rx="2.2" ry="3" transform="rotate(' +
+                k * 72 +
+                ')"/>';
+            }
+            return out + '</g><circle r="1.6"/></g>';
+          }
+          return (
+            '<g transform="' +
+            t +
+            " rotate(" +
+            rot +
+            ')"><ellipse rx="1.8" ry="3.2" fill="currentColor" fill-opacity=".6"/></g>'
+          );
+        }
+        if (season === "summer") {
+          if (i % 2 === 0) {
+            out =
+              '<g transform="' +
+              t +
+              '" fill="currentColor"><circle r="3.2" fill-opacity=".6"/>' +
+              '<g stroke="currentColor" stroke-width="1" stroke-linecap="round">';
+            for (k = 0; k < 8; k++) {
+              out += '<path d="M0 -5V-7" transform="rotate(' + k * 45 + ')"/>';
+            }
+            return out + "</g></g>";
+          }
+          return (
+            '<g transform="' +
+            t +
+            '" fill="currentColor" fill-opacity=".5">' +
+            '<circle cx="-3.5" cy="1" r="3"/><circle cx="0.5" cy="-1.5" r="3.8"/>' +
+            '<circle cx="4.5" cy="1" r="3"/><rect x="-6.5" y="1" width="11" height="3" rx="1.5"/></g>'
+          );
+        }
+        // Autumn: falling leaf.
+        return (
+          '<g transform="' +
+          t +
+          " rotate(" +
+          rot +
+          ')"><path d="M0 -6C5 -3 5 3 0 6C-5 3 -5 -3 0 -6Z" fill="currentColor" fill-opacity=".55"/>' +
+          '<path d="M0 -6V8" fill="none" stroke="currentColor" stroke-width=".8"/></g>'
+        );
+      }
+
+      // Builds the seasonal decoration overlay: a garland at the top right
+      // (beside the close button), a garland at the bottom right and bottom
+      // left, and a thin dotted line down the right edge and along the
+      // bottom edge that joins them into one design. The overlay ignores
+      // pointer events, so it cannot block any control. The centre of the
+      // window is left empty.
+      function buildSeasonDecoration() {
+        const season = getSeason();
+        const ns = "http://www.w3.org/2000/svg";
+        const wrap = document.createElement("div");
+        wrap.className = "tng-season-deco tng-season-" + season;
+        wrap.setAttribute("aria-hidden", "true");
+
+        // Each entry is [x, y, scale].
+        const topMotifs = [
+          [22, 10, 0.8],
+          [52, 18, 1.1],
+          [88, 9, 0.7],
+          [122, 16, 1],
+          [150, 10, 0.8],
+          [181, 36, 0.7],
+        ];
+        const bottomRightMotifs = [
+          [30, 13, 0.7],
+          [70, 12, 0.55],
+          [110, 13, 0.8],
+          [150, 12, 0.6],
+          [181, 13, 0.75],
+        ];
+        const bottomLeftMotifs = [
+          [10, 13, 0.75],
+          [38, 12, 0.55],
+          [70, 13, 0.8],
+          [104, 12, 0.6],
+        ];
+
+        function makeSvg(cls, width, height, curve, motifs, offset) {
+          const svg = document.createElementNS(ns, "svg");
+          svg.setAttribute("class", cls);
+          svg.setAttribute("viewBox", "0 0 " + width + " " + height);
+          svg.setAttribute("width", width);
+          svg.setAttribute("height", height);
+          let markup = curve
+            ? '<path d="' +
+              curve +
+              '" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="1 3" stroke-linecap="round"/>'
+            : "";
+          motifs.forEach(function (m, idx) {
+            markup += seasonMotif(season, idx + offset, m[0], m[1], m[2]);
+          });
+          svg.innerHTML = markup;
+          return svg;
+        }
+
+        wrap.appendChild(makeSvg("tng-season-top", 190, 46, "", topMotifs, 0));
+        const edge = document.createElement("div");
+        edge.className = "tng-season-edge";
+        wrap.appendChild(edge);
+        const baseline = document.createElement("div");
+        baseline.className = "tng-season-baseline";
+        wrap.appendChild(baseline);
+        wrap.appendChild(
+          makeSvg("tng-season-bottom-right", 190, 18, "", bottomRightMotifs, 1),
+        );
+        wrap.appendChild(
+          makeSvg("tng-season-bottom-left", 120, 18, "", bottomLeftMotifs, 2),
+        );
+        return wrap;
+      }
+
       function createDialog(opts) {
         const overlay = createOverlay();
         if (opts && opts.onClose) {
@@ -179,6 +333,15 @@
         dialog.appendChild(header);
         dialog.appendChild(body);
         dialog.appendChild(footer);
+        // Seasonal decoration on the main window only. A failure here must
+        // never stop the dialogue from opening.
+        if (!(opts && opts.child)) {
+          try {
+            dialog.appendChild(buildSeasonDecoration());
+          } catch (e) {
+            // Decoration is optional; ignore.
+          }
+        }
         overlay.appendChild(dialog);
         // Intentionally no click-outside-to-close handler: clicking
         // anywhere outside the dialogue must not close or terminate

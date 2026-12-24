@@ -182,6 +182,9 @@ Displayed in the dialogue footer. Shows your rollback and sysop status on the cu
 ### Recently active administrators
 A 👮 button opens a list of administrators and other advanced rights holders (bureaucrats, CheckUsers, interface admins, global sysops, stewards) active within the last 24 hours, sorted by most recent activity, with quick links to message or email each one.
 
+### Seasonal decoration
+The main window shows a faint decoration that follows the current month: snowflakes (December to February), flowers and petals (March to May), sun and clouds (June to August), or falling leaves (September to November). It sits at the top right and along the bottom edge, and does not affect any control.
+
 ### Dark mode
 A manual light/dark mode toggle is available in the dialogue, on the same row as the mode toggle. The selected theme is saved to `localStorage` and reapplied the next time Tengu opens. If no preference has been saved, Tengu falls back to the browser's `prefers-color-scheme` setting.
 

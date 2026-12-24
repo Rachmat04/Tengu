@@ -1,3 +1,18 @@
+## 2.291.0
+
+### Added
+
+* Added a seasonal decoration to the main Tengu window. The season is chosen from the current month: winter (December to February) shows snowflakes, spring (March to May) shows flowers and petals, summer (June to August) shows sun and cloud motifs, and autumn (September to November) shows falling leaves. Motifs vary in size.
+* The decoration at the centre of the window is left empty.
+* Added `getSeason()`, `seasonMotif()` and `buildSeasonDecoration()` to `Tengu-dialog.js`. `createDialog()` adds the decoration to dialogues that are not child dialogues. A failure to build it is ignored, so the dialogue still opens.
+* Added the `.tng-season-*` styles to `Tengu.css`, with dark mode colours.
+
+### Notes
+
+* The overlay uses `pointer-events: none` and low opacity, so it does not block buttons, text or other controls. Existing layout is unchanged.
+* The season follows the northern-hemisphere convention and uses the browser's local date.
+* Child dialogues (confirmation, progress, info, pickers) are not decorated.
+
 ## 2.290.0
 
 ### Fixed

@@ -26,6 +26,7 @@
 
 /* --- Dialogue container --- */
 .tng-dialog {
+  position: relative;
   background: #faf9f6;
   color: #202122;
   border: 1px solid #a2a9b1;
@@ -1629,4 +1630,61 @@
    gap, so no empty space is left below the enabling checkbox. */
 .tng-recreation-group > .tng-collapse-panel:not(.tng-collapse-panel--open) {
   margin-top: -6px;
+}
+
+/* --- Seasonal decoration (main window only) --- */
+/* A garland at the top right and along the bottom edge, joined by a thin
+     dotted line down the right edge, so the pieces read as one design. The
+     overlay ignores pointer events and is faint, so it does not interfere
+     with any control. The centre of the window stays empty. The season is set
+     by Tengu-dialog.js from the current month. */
+.tng-season-deco {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.5;
+}
+.tng-season-top {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+.tng-season-bottom-right {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+}
+.tng-season-bottom-left {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+}
+.tng-season-winter {
+  color: #6b94c9;
+}
+.tng-season-spring {
+  color: #d96b9b;
+}
+.tng-season-summer {
+  color: #e0a020;
+}
+.tng-season-autumn {
+  color: #c4691f;
+}
+.tng-theme-dark .tng-season-deco {
+  opacity: 0.6;
+}
+.tng-theme-dark .tng-season-winter {
+  color: #9fc1f0;
+}
+.tng-theme-dark .tng-season-spring {
+  color: #f08fb8;
+}
+.tng-theme-dark .tng-season-summer {
+  color: #f2c04a;
+}
+.tng-theme-dark .tng-season-autumn {
+  color: #e8914a;
 }
