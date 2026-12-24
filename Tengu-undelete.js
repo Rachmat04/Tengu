@@ -87,7 +87,7 @@
               const talkTitle = new mw.Title(pageCreator, 3).getPrefixedText();
               const undeleteReasonNotice =
                 config.undeleteReason && config.undeleteReason.trim()
-                  ? config.undeleteReason
+                  ? window.TenguDOM.stripTrailingFullStop(config.undeleteReason)
                   : useIndonesian
                     ? "(tidak ada alasan diberikan)"
                     : "(no reason given)";

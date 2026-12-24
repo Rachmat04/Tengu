@@ -28,6 +28,8 @@
  *   - translateDurationId(duration)
  *   - makeDisplaySection(title, icon)
  *   - getLogIdSuffix(result, moduleKey)
+ *   - stripTrailingFullStop(text) (static, called as
+ *     window.TenguDOM.stripTrailingFullStop)
  *
  * DEPENDENCIES:
  * Browser DOM APIs and styles defined in [[Pengguna:Rachmat04/Tengu.css]].
@@ -40,6 +42,14 @@
 // <nowiki>
 (function () {
   window.TenguDOM = {
+    // Removes trailing whitespace and one trailing full stop from a reason,
+    // so a template that adds its own full stop after the reason does not
+    // produce a doubled one. An ellipsis ("...") is left unchanged.
+    stripTrailingFullStop: function (text) {
+      if (typeof text !== "string") return text;
+      return text.replace(/\s+$/, "").replace(/([^.])\.$/, "$1");
+    },
+
     create: function () {
       function makeRow(labelText) {
         const row = document.createElement("div");

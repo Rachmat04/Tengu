@@ -40,7 +40,7 @@
     ) {
       const talkTitle = new mw.Title(targetVal, 3).getPrefixedText();
       const reasonText =
-        config.rollbackReason ||
+        window.TenguDOM.stripTrailingFullStop(config.rollbackReason) ||
         (useIndonesian ? "(tidak ada alasan diberikan)" : "(no reason given)");
       try {
         const talkExists = await pageExists(talkTitle);

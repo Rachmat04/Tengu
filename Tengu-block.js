@@ -162,7 +162,7 @@
         const isBlockIndef = config.blockDur === "never";
         const blockReasonNotice =
           config.blockReason && config.blockReason.trim()
-            ? config.blockReason
+            ? window.TenguDOM.stripTrailingFullStop(config.blockReason)
             : useIndonesian
               ? "(tidak ada alasan diberikan)"
               : "(no reason given)";

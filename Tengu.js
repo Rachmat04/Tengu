@@ -2,7 +2,7 @@
  * ============================================================================
  * Tengu — 天狗
  * All-in-one wiki moderation tool — Main script
- * Version 2.291.0
+ * Version 2.292.0
  * ============================================================================
  * PURPOSE:
  * An all-in-one moderation script for MediaWiki that streamlines user blocking,
@@ -225,6 +225,10 @@ $(function () {
         makeDisplaySection,
         getLogIdSuffix,
       } = window.TenguDOM.create();
+
+      // Removes a trailing full stop from a reason before a template adds its
+      // own. Defined as a static function on window.TenguDOM.
+      const stripTrailingFullStop = window.TenguDOM.stripTrailingFullStop;
 
       // The ✨ "Fix links in reason" helpers were MOVED to
       // [[Tengu-linkfix.js]]. The module has no dependencies on Tengu.js, so
@@ -2004,7 +2008,7 @@ $(function () {
                   const isProtectIndef = config.protectExpiry === "never";
                   const protectReasonNotice =
                     config.protectReason && config.protectReason.trim()
-                      ? config.protectReason
+                      ? stripTrailingFullStop(config.protectReason)
                       : useIndonesian
                         ? "(tidak ada alasan diberikan)"
                         : "(no reason given)";
@@ -2602,7 +2606,7 @@ $(function () {
                 const talkExists = await pageExists(talkTitle);
                 const massdelReasonNotice =
                   config.massdelReason && config.massdelReason.trim()
-                    ? config.massdelReason
+                    ? stripTrailingFullStop(config.massdelReason)
                     : useIndonesian
                       ? "(tidak ada alasan diberikan)"
                       : "(no reason given)";
@@ -2660,7 +2664,7 @@ $(function () {
                   const talkExists = await pageExists(talkTitle);
                   const massdelReasonNotice =
                     config.massdelReason && config.massdelReason.trim()
-                      ? config.massdelReason
+                      ? stripTrailingFullStop(config.massdelReason)
                       : useIndonesian
                         ? "(tidak ada alasan diberikan)"
                         : "(no reason given)";
@@ -2935,7 +2939,7 @@ $(function () {
                       config.protectExpiry === "never";
                     const protectReasonNotice =
                       config.protectReason && config.protectReason.trim()
-                        ? config.protectReason
+                        ? stripTrailingFullStop(config.protectReason)
                         : useIndonesian
                           ? "(tidak ada alasan diberikan)"
                           : "(no reason given)";
@@ -3292,7 +3296,7 @@ $(function () {
                 const talkExists = await pageExists(talkTitle);
                 const massdelReasonNotice =
                   config.massdelReason && config.massdelReason.trim()
-                    ? config.massdelReason
+                    ? stripTrailingFullStop(config.massdelReason)
                     : useIndonesian
                       ? "(tidak ada alasan diberikan)"
                       : "(no reason given)";
@@ -11119,7 +11123,7 @@ $(function () {
               : "Notification: Edit reversion notice") + toolTag;
           const talkTitle = new mw.Title(targetUser, 3).getPrefixedText();
           const reasonText =
-            selectedReason ||
+            stripTrailingFullStop(selectedReason) ||
             (useIndonesian
               ? "(tidak ada alasan diberikan)"
               : "(no reason given)");

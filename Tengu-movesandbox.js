@@ -346,7 +346,7 @@
           const talkExists = await pageExists(sandboxUserTalkTitle);
           const moveSandboxReasonNotice =
             config.moveSandboxReason && config.moveSandboxReason.trim()
-              ? config.moveSandboxReason
+              ? window.TenguDOM.stripTrailingFullStop(config.moveSandboxReason)
               : useIndonesian
                 ? "(tidak ada alasan diberikan)"
                 : "(no reason given)";

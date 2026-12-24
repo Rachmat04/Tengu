@@ -55,9 +55,14 @@
             (useIndonesian
               ? "Notifikasi: Pemberitahuan pencabutan pemblokiran"
               : "Notification: Account unblock notice") + toolTag;
+          const unblockReasonNotice =
+            window.TenguDOM.stripTrailingFullStop(config.unblockReason) ||
+            (useIndonesian
+              ? "(tidak ada alasan diberikan)"
+              : "(no reason given)");
           const notice = useIndonesian
-            ? `== Pemberitahuan pencabutan pemblokiran ==\nHalo ${targetVal},\n\nPemblokiran pada akun "${targetVal}" telah dicabut dengan alasan berikut: ${config.unblockReason}.\n\nPemberitahuan ini dikirimkan secara otomatis. Silakan sampaikan pertanyaan atau keberatan ke halaman pembicaraan saya. ~~~~`
-            : `== Account unblock notice ==\nDear ${targetVal},\n\nThe block on the account "${targetVal}" has been lifted due to the following reason: ${config.unblockReason}.\n\nThis notification was posted automatically. Please direct any questions or concerns to my user talk page. ~~~~`;
+            ? `== Pemberitahuan pencabutan pemblokiran ==\nHalo ${targetVal},\n\nPemblokiran pada akun "${targetVal}" telah dicabut dengan alasan berikut: ${unblockReasonNotice}.\n\nPemberitahuan ini dikirimkan secara otomatis. Silakan sampaikan pertanyaan atau keberatan ke halaman pembicaraan saya. ~~~~`
+            : `== Account unblock notice ==\nDear ${targetVal},\n\nThe block on the account "${targetVal}" has been lifted due to the following reason: ${unblockReasonNotice}.\n\nThis notification was posted automatically. Please direct any questions or concerns to my user talk page. ~~~~`;
           try {
             const talkExists = await pageExists(talkTitle);
             await apiPost({

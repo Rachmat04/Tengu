@@ -190,7 +190,7 @@
           const talkExists = await pageExists(movePageTalkTitle);
           const movePageReasonNotice =
             config.movePageReason && config.movePageReason.trim()
-              ? config.movePageReason
+              ? window.TenguDOM.stripTrailingFullStop(config.movePageReason)
               : useIndonesian
                 ? "(tidak ada alasan diberikan)"
                 : "(no reason given)";

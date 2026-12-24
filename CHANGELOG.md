@@ -1,3 +1,16 @@
+## 2.292.0
+
+### Changed
+
+* Notifications no longer end a reason with a doubled full stop when the reason already ends with one (for example, "...policy.." is now "...policy."). This applies to the block, unblock, page deletion, page undeletion, page protection (including the pending changes notice), page move, rollback and undo notifications, including the inline rollback, undo and restore notification.
+* Added `stripTrailingFullStop()` to `Tengu-dom.js`. It is a static function on `window.TenguDOM`, so the modules call it without extra dependencies. It removes trailing whitespace and one trailing full stop. An ellipsis is left unchanged.
+* The unblock notice now falls back to "(no reason given)" or "(tidak ada alasan diberikan)" when no reason is entered, as the other notices do. Before, it could read "reason: .".
+
+### Notes
+
+* Reports to Global sysops/Requests and Steward requests/Global already add a full stop only when none is present, and edit summaries do not add one, so they are unchanged.
+* A reason ending in "?" or "!" still receives the full stop from the notice template. Changing this would need edits to each template.
+
 ## 2.291.0
 
 ### Added
