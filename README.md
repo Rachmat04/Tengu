@@ -90,6 +90,7 @@ Only available in page mode.
 - Titles that are invalid, contain a section fragment, are in the Special or Media namespace, match the target, are listed more than once, or already exist are skipped. Each skip is logged with its reason and is not counted as created.
 - API errors are logged as failures. The final log line gives the created, skipped, and failed counts.
 - Aborts if the target page does not exist. Warns if the target is itself a redirect.
+- Not available for the main namespace on Wikidata (items) or Wikifunctions (ZObjects). Any target or title that does not use the wikitext content model is rejected or skipped, with the reason logged.
 - Only available in page mode with a single target. The section is locked while **Process additional targets** is ticked.
 
 ### Page protection

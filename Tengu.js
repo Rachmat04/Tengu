@@ -2,7 +2,7 @@
  * ============================================================================
  * Tengu — 天狗
  * All-in-one wiki moderation tool — Main script
- * Version 2.296.0
+ * Version 2.297.0
  * ============================================================================
  * PURPOSE:
  * An all-in-one moderation script for MediaWiki that streamlines user blocking,
@@ -7564,7 +7564,7 @@ $(function () {
           divCreateRedirectsStatus.className =
             "tng-status-note tng-status-note-inactive";
           divCreateRedirectsStatus.textContent =
-            "Creates a redirect to the target page above for each title listed. Titles that already exist, are invalid, or are listed more than once are skipped and reported in the log. Only available in page mode with a single target.";
+            "Creates a redirect to the target page above for each title listed. Titles that already exist, are invalid, or are listed more than once are skipped. Pages that do not use wikitext, such as Wikidata items and Wikifunctions ZObjects, cannot hold a redirect and are rejected or skipped.";
           bodyCreateRedirects.appendChild(divCreateRedirectsStatus);
 
           const {
@@ -8115,6 +8115,56 @@ $(function () {
             }
           }
 
+          // Create redirects writes a text redirect (#REDIRECT) with action=edit.
+          // Main-namespace pages on Wikidata (items) and Wikifunctions
+          // (ZObjects) use non-wikitext content models, so the section is
+          // locked for them. Other non-wikitext titles are checked per title
+          // in Tengu-createredirects.js. Returns the lock reason, or null.
+          let createRedirectsContentModelLocked = false;
+          function getCreateRedirectsContentModelLockReason() {
+            if (tenguMode !== "page") return null;
+            const crHost = mw.config.get("wgServerName");
+            const isWikidataHost = crHost === "www.wikidata.org";
+            const isWikifunctionsHost = crHost === "www.wikifunctions.org";
+            if (!isWikidataHost && !isWikifunctionsHost) return null;
+            const title = inputTarget.value.trim();
+            if (!title) return null;
+            try {
+              if (new mw.Title(title).getNamespaceId() !== 0) return null;
+            } catch (e) {
+              return null;
+            }
+            return isWikifunctionsHost
+              ? "Create redirects is not available for the main namespace on Wikifunctions, because ZObjects do not support text redirects."
+              : "Create redirects is not available for the main namespace on Wikidata, because items do not support text redirects.";
+          }
+
+          function updateCreateRedirectsContentModelLock() {
+            if (tenguMode !== "page") return;
+            const reason = getCreateRedirectsContentModelLockReason();
+            if (reason) {
+              applyModeLock(
+                secCreateRedirects,
+                bodyCreateRedirects,
+                chkCreateRedirects,
+                true,
+                reason,
+              );
+              createRedirectsContentModelLocked = true;
+            } else if (createRedirectsContentModelLocked) {
+              createRedirectsContentModelLocked = false;
+              // Leave the section locked if a special-page lock applies.
+              if (!isTargetSpecialPage()) {
+                applyModeLock(
+                  secCreateRedirects,
+                  bodyCreateRedirects,
+                  chkCreateRedirects,
+                  false,
+                );
+              }
+            }
+          }
+
           // Applies or removes reversible mode locks on page deletion, protection,
           // and page moves when the target is a special page. Delegates to
           // applyModeLock() so locks are cleared automatically when the target
@@ -8529,6 +8579,7 @@ $(function () {
             if (!isUserModeNow) {
               applySpecialPageLocks(targetIsSpecial);
               updateMoveWikidataLock();
+              updateCreateRedirectsContentModelLock();
             }
             // Apply or remove range-target locks (Rollback, Warn, Revdel,
             // Lock account, GS/SRG reporting) when switching to user mode
@@ -10919,12 +10970,16 @@ $(function () {
                       chkFixRedirects,
                       false,
                     );
-                    applyModeLock(
-                      secCreateRedirects,
-                      bodyCreateRedirects,
-                      chkCreateRedirects,
-                      false,
-                    );
+                    // Keep Create redirects locked for Wikidata and
+                    // Wikifunctions main-namespace targets.
+                    if (!getCreateRedirectsContentModelLockReason()) {
+                      applyModeLock(
+                        secCreateRedirects,
+                        bodyCreateRedirects,
+                        chkCreateRedirects,
+                        false,
+                      );
+                    }
                   }
 
                   if (active.length) {
@@ -11015,6 +11070,7 @@ $(function () {
               applySpecialPageLocks(targetIsSpecial);
               updateModeNotice(false, targetIsSpecial);
               updateMoveWikidataLock();
+              updateCreateRedirectsContentModelLock();
             }
             // Auto-fill subpage name with the page title (without namespace),
             // and pre-fill the Move page destination with the full prefixed title.

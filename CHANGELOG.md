@@ -1,3 +1,11 @@
+## 2.297.0
+
+### Changed
+
+* **Create redirects** is now locked, with an explanation, when the target is in the main namespace on Wikidata (items) or Wikifunctions (ZObjects). These pages do not use the wikitext content model, so a text redirect cannot be saved there. Redirects between Wikidata items are made through the Wikibase API, as **Merge items** does.
+* `Tengu-createredirects.js` now reads the content model from `prop=info`. If the target does not use `wikitext`, the run stops with an error that names the content model. A listed title whose default content model is not `wikitext` is skipped with a reason and not counted as created.
+* Added `getCreateRedirectsContentModelLockReason()` and `updateCreateRedirectsContentModelLock()` to `Tengu.js`. They follow the same pattern as the Move pages lock.
+
 ## 2.296.0
 
 ### Added

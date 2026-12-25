@@ -8,7 +8,10 @@
  * supplied list, it creates a redirect to the target page. Invalid titles,
  * duplicates, titles that already exist, and titles that match the target are
  * skipped and reported in the log. API errors are logged as failures, so a
- * skipped or failed title is never reported as created.
+ * skipped or failed title is never reported as created. Pages that do not use
+ * the wikitext content model (for example Wikidata items and Wikifunctions
+ * ZObjects) cannot hold a text redirect, so a target or title with such a
+ * model is rejected or skipped with an explanation.
  *
  * CONSUMER AND EXPOSED INTERFACE:
  * Loaded by [[Pengguna:Rachmat04/Tengu.js]]. Exposes
@@ -71,6 +74,15 @@
         if (!targetPage || targetPage.invalid || targetPage.missing) {
           addLog(
             `${tag} Failed: the target page "${targetText}" does not exist, so no redirects were created`,
+            true,
+          );
+          return;
+        }
+        // A text redirect can only point to a wikitext page. Wikidata items
+        // and Wikifunctions ZObjects use other content models.
+        if (targetPage.contentmodel && targetPage.contentmodel !== "wikitext") {
+          addLog(
+            `${tag} Failed: the target page "${targetText}" uses the "${targetPage.contentmodel}" content model, which does not support text redirects (for example, Wikidata items and Wikifunctions ZObjects), so no redirects were created`,
             true,
           );
           return;
@@ -149,6 +161,14 @@
             skip(
               "the page already exists" +
                 (existing.redirect ? " (as a redirect)" : ""),
+            );
+            continue;
+          }
+          // The default content model of a missing title is reported by
+          // prop=info. A non-wikitext title cannot hold a text redirect.
+          if (existing.contentmodel && existing.contentmodel !== "wikitext") {
+            skip(
+              `titles in this namespace use the "${existing.contentmodel}" content model, which does not support text redirects`,
             );
             continue;
           }
