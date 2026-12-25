@@ -100,8 +100,8 @@
             const diffMonth = Math.max(1, Math.floor(diffDay / 30.4375));
             return suffix(diffMonth, "month");
           }
-          const diffYear = Math.max(1, Math.round(diffDay / 365.25));
-          return suffix(diffYear, "year");
+          const yearsMonths = window.TenguDOM.formatYearsMonths(diffDay);
+          return isFuture ? "in " + yearsMonths : yearsMonths + " ago";
         }
 
         // Build a bordered entry card with labelled rows. extraClass, if given, is

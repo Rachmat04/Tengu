@@ -85,8 +85,8 @@
             const diffMonth = Math.max(1, Math.floor(diffDay / 30.4375));
             return suffix(diffMonth, "month");
           }
-          const diffYear = Math.max(1, Math.round(diffDay / 365.25));
-          return suffix(diffYear, "year");
+          const yearsMonths = window.TenguDOM.formatYearsMonths(diffDay);
+          return isFuture ? "in " + yearsMonths : yearsMonths + " ago";
         }
 
         function makeEntry(rows) {
@@ -853,7 +853,7 @@
           if (day < 7) return unit(day, "day");
           if (day < 30) return unit(Math.round(day / 7), "week");
           if (day < 365) return unit(Math.round(day / 30.4375), "month");
-          return unit(Math.round(day / 365.25), "year");
+          return window.TenguDOM.formatYearsMonths(day);
         }
 
         // --- Protection log ---

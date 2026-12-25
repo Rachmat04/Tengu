@@ -72,8 +72,7 @@ window.TenguDiffInfo = {
         const diffMonth = Math.round(diffDay / 30.4375);
         if (diffMonth < 12)
           return diffMonth + " month" + (diffMonth !== 1 ? "s" : "");
-        const diffYear = Math.round(diffDay / 365.25);
-        return diffYear + " year" + (diffYear !== 1 ? "s" : "");
+        return window.TenguDOM.formatYearsMonths(diffDay);
       }
 
       function buildInfoLine(revision, previousRevision) {

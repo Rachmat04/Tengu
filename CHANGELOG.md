@@ -1,3 +1,16 @@
+## 2.294.0
+
+### Changed
+
+* Relative time displays now include months when the span is one year or longer, for example "2 years, 4 months ago" instead of "2 years ago". The months part is omitted when it is zero ("1 year ago"). Singular and plural forms are handled for both units.
+* Added `formatYearsMonths()` to `Tengu-dom.js` as a static function on `window.TenguDOM`, so the modules call it without extra dependencies. It replaces the separate year-only logic in each module.
+* Applied to: `fmtRelative()` in `Tengu-userinfo.js` (registration date, last edit, previous usernames rename dates, block, rights and abuse log times), `fmtRelative()` and `fmtProtectionDuration()` in `Tengu-pageinfo.js` (last edited, creation date, log times, protection expiry and length), and `fmtElapsed()` in `Tengu-diffinfo.js` ("X later" on diff pages).
+
+### Notes
+
+* Spans under one year are unchanged. The months part is rounded to the nearest month, so exact durations such as a 365-day protection read "1 year".
+* `fmtRelative()` in `Tengu-admins.js` only covers the last 24 hours and is unchanged.
+
 ## 2.293.0
 
 ### Changed

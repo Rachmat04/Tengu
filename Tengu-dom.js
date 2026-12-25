@@ -30,6 +30,8 @@
  *   - getLogIdSuffix(result, moduleKey)
  *   - stripTrailingFullStop(text) (static, called as
  *     window.TenguDOM.stripTrailingFullStop)
+ *   - formatYearsMonths(days) (static, called as
+ *     window.TenguDOM.formatYearsMonths)
  *
  * DEPENDENCIES:
  * Browser DOM APIs and styles defined in [[Pengguna:Rachmat04/Tengu.css]].
@@ -48,6 +50,22 @@
     stripTrailingFullStop: function (text) {
       if (typeof text !== "string") return text;
       return text.replace(/\s+$/, "").replace(/([^.])\.$/, "$1");
+    },
+
+    // Formats a span of one year or more as years plus any remaining
+    // months, for example "2 years, 4 months" or "1 year". Used by every
+    // relative-time display so they share one rule. days is the length of
+    // the span in days; spans under one year are handled by the callers.
+    formatYearsMonths: function (days) {
+      const totalMonths = Math.max(12, Math.round(days / 30.4375));
+      const years = Math.floor(totalMonths / 12);
+      const months = totalMonths % 12;
+      const plural = function (n, unit) {
+        return n + " " + unit + (n !== 1 ? "s" : "");
+      };
+      return (
+        plural(years, "year") + (months ? ", " + plural(months, "month") : "")
+      );
     },
 
     create: function () {
