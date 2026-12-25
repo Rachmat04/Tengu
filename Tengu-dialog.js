@@ -300,6 +300,50 @@
         return wrap;
       }
 
+      // Stops wheel scrolling inside a dialogue from reaching the wiki page
+      // underneath. The wheel event is allowed through only when an element
+      // between the event target and the dialogue can still scroll in the
+      // requested direction. Otherwise the default action is cancelled, so the
+      // page does not scroll when the end of the content is reached, or when
+      // the cursor is over the header, footer, or a non-scrollable area.
+      // Touch scrolling is handled by overscroll-behavior in Tengu.css.
+      function containWheelScroll(dialog) {
+        function canScroll(el, dx, dy) {
+          const style = window.getComputedStyle(el);
+          if (dy !== 0 && /(auto|scroll)/.test(style.overflowY)) {
+            const maxY = el.scrollHeight - el.clientHeight;
+            if (maxY > 0) {
+              if (dy < 0 && el.scrollTop > 0) return true;
+              if (dy > 0 && el.scrollTop < maxY - 1) return true;
+            }
+          }
+          if (dx !== 0 && /(auto|scroll)/.test(style.overflowX)) {
+            const maxX = el.scrollWidth - el.clientWidth;
+            if (maxX > 0) {
+              if (dx < 0 && el.scrollLeft > 0) return true;
+              if (dx > 0 && el.scrollLeft < maxX - 1) return true;
+            }
+          }
+          return false;
+        }
+
+        dialog.addEventListener(
+          "wheel",
+          function (e) {
+            // Leave pinch-zoom (Ctrl + wheel) to the browser.
+            if (e.ctrlKey) return;
+            let el = e.target instanceof Element ? e.target : dialog;
+            while (el) {
+              if (canScroll(el, e.deltaX, e.deltaY)) return;
+              if (el === dialog) break;
+              el = el.parentElement;
+            }
+            e.preventDefault();
+          },
+          { passive: false },
+        );
+      }
+
       function createDialog(opts) {
         const overlay = createOverlay();
         if (opts && opts.onClose) {
@@ -342,6 +386,7 @@
             // Decoration is optional; ignore.
           }
         }
+        containWheelScroll(dialog);
         overlay.appendChild(dialog);
         // Intentionally no click-outside-to-close handler: clicking
         // anywhere outside the dialogue must not close or terminate

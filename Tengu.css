@@ -1691,3 +1691,18 @@
 .tng-theme-dark .tng-season-autumn {
   color: #e8914a;
 }
+
+/* --- Scroll containment --- */
+/* Stops scrolling at the edge of a scrollable area inside Tengu from passing
+   on to the wiki page underneath (touch and trackpad scrolling). Mouse wheel
+   scrolling over non-scrollable areas, such as the header and footer, is
+   handled in Tengu-dialog.js. */
+.tng-dialog,
+.tng-dialog-body,
+.tng-section-body,
+.tng-log-box,
+.tng-combobox-dropdown,
+.tng-confirm-target-list,
+.tng-dialog textarea {
+  overscroll-behavior: contain;
+}

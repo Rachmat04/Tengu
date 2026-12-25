@@ -1,3 +1,17 @@
+## 2.295.0
+
+### Changed
+
+* Scrolling inside a Tengu window no longer scrolls the wiki page underneath. This also applies when a scrollable area reaches its top or bottom, and when the cursor is over the header or footer.
+* Added `containWheelScroll()` to `Tengu-dialog.js`. It is attached to every dialogue in `createDialog()`. For each mouse wheel event, it checks whether an element between the event target and the dialogue can still scroll in that direction. If not, it cancels the event.
+* Added an `overscroll-behavior: contain` rule in `Tengu.css` for the dialogue, dialogue body, section bodies, log box, combobox dropdown, target list and text areas. This covers touch and trackpad scrolling.
+
+### Notes
+
+* The wiki page still scrolls when the cursor is over the dimmed background around the Tengu window.
+* Ctrl + wheel (browser zoom) is not affected.
+* Normal scrolling inside Tengu, other mouse and keyboard interactions, and native dropdown lists are unchanged.
+
 ## 2.294.0
 
 ### Changed
