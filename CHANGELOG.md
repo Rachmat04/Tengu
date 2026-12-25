@@ -1,3 +1,22 @@
+## 2.296.0
+
+### Added
+
+* Added a **Create redirects** section (↪️), directly below **Fix redirects**. It creates a redirect to the page in the **Target page** field for each title in a multiline list (one title per line). It is available only in page mode with a single target.
+* Added `Tengu-createredirects.js` (`window.TenguCreateRedirects.create`), which holds the execution logic. `Tengu.js` supplies the interface, configuration and call site.
+* Added `CREATEREDIRECTS_REASONS` to `Tengu-reasons.js`, with seven bilingual preset reasons, plus an additional-details field with the ✨ fix links button.
+* Added a `redircreate` counter, shown in the completion summary as "redirects created".
+* The section supports abort and resume. Titles already handled are skipped on resume.
+
+### Notes
+
+* Skipped titles are logged as warnings that contain "Skipped" and are not counted as created: invalid title, section fragment, Special or Media namespace, same as the target, listed more than once, or the page already exists.
+* Each edit uses `createonly`. If a page appears after the existence check, the `articleexists` error is logged as a skip.
+* API errors and unconfirmed edit results are logged as errors and counted as failures.
+* Before creating anything, Tengu checks the target. A missing target stops the run with an error. A target that is itself a redirect causes a warning, and the run continues.
+* A redirect to a category target uses `[[:Category:...]]`.
+* The section is locked in user mode, in multi-target mode, for special pages, and when the target page does not exist.
+
 ## 2.295.0
 
 ### Changed

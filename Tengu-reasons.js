@@ -1819,6 +1819,62 @@ window.TenguReasons = {
           label: "Pointing directly to target",
         },
       ],
+
+      CREATEREDIRECTS_REASONS: [
+        {
+          value: "",
+          label: "Other:",
+        },
+        {
+          value: v(
+            "Creating a redirect from an alternative name or spelling of the subject",
+            "Membuat pengalihan dari nama atau ejaan alternatif subjek",
+          ),
+          label: "Alternative name or spelling",
+        },
+        {
+          value: v(
+            "Creating a redirect from a plausible misspelling or typographical error",
+            "Membuat pengalihan dari kesalahan ejaan atau pengetikan yang wajar",
+          ),
+          label: "Plausible misspelling or typographical error",
+        },
+        {
+          value: v(
+            "Creating a redirect from a different capitalisation, spacing, or punctuation variant",
+            "Membuat pengalihan dari variasi huruf kapital, spasi, atau tanda baca",
+          ),
+          label: "Capitalisation, spacing, or punctuation variant",
+        },
+        {
+          value: v(
+            "Creating a redirect from an abbreviation or acronym",
+            "Membuat pengalihan dari singkatan atau akronim",
+          ),
+          label: "Abbreviation or acronym",
+        },
+        {
+          value: v(
+            "Creating a redirect from a former or alternative title",
+            "Membuat pengalihan dari judul lama atau judul alternatif",
+          ),
+          label: "Former or alternative title",
+        },
+        {
+          value: v(
+            "Creating a redirect from a transliteration or an alternative-language name",
+            "Membuat pengalihan dari transliterasi atau nama dalam bahasa lain",
+          ),
+          label: "Transliteration or alternative-language name",
+        },
+        {
+          value: v(
+            "Creating a shortcut redirect for easier navigation or reference",
+            "Membuat pengalihan pintasan untuk mempermudah navigasi atau rujukan",
+          ),
+          label: "Shortcut",
+        },
+      ],
     };
   },
 };

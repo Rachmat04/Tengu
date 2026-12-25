@@ -49,6 +49,7 @@
         add(statsObj.move, "page moved", "pages moved");
         add(statsObj.unlink, "link removed", "links removed");
         add(statsObj.redirfix, "redirect fixed", "redirects fixed");
+        add(statsObj.redircreate, "redirect created", "redirects created");
         add(statsObj.recat, "page recategorised", "pages recategorised");
         add(statsObj.uncategorize, "page uncategorised", "pages uncategorised");
         add(statsObj.protect, "page protected", "pages protected");

@@ -84,6 +84,14 @@ Both sub-modes include a destination-page existence checker button (❓ / ❌ / 
 
 Only available in page mode.
 
+### Create redirects
+- Creates a redirect to the page in the **Target page** field for each title in a list (one title per line).
+- Preset and free-text reasons, with a ✨ fix links button.
+- Titles that are invalid, contain a section fragment, are in the Special or Media namespace, match the target, are listed more than once, or already exist are skipped. Each skip is logged with its reason and is not counted as created.
+- API errors are logged as failures. The final log line gives the created, skipped, and failed counts.
+- Aborts if the target page does not exist. Warns if the target is itself a redirect.
+- Only available in page mode with a single target. The section is locked while **Process additional targets** is ticked.
+
 ### Page protection
 - Protects pages edited or created by the target user (user mode) or a specific target page (page mode).
 - Configurable edit restriction, move restriction, and upload restriction (file pages only).

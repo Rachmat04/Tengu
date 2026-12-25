@@ -2,7 +2,7 @@
  * ============================================================================
  * Tengu — 天狗
  * All-in-one wiki moderation tool — Main script
- * Version 2.295.0
+ * Version 2.296.0
  * ============================================================================
  * PURPOSE:
  * An all-in-one moderation script for MediaWiki that streamlines user blocking,
@@ -110,6 +110,7 @@ $(function () {
       "Tengu-movepage.js",
       "Tengu-movesandbox.js",
       "Tengu-fixredirects.js",
+      "Tengu-createredirects.js",
       "Tengu-contribs.js",
       "Tengu-mediainfo.js",
       "Tengu-rollback.js",
@@ -171,6 +172,7 @@ $(function () {
         tenguReasonsObj.GLOBAL_SYSOPS_REPORT_REASONS;
       const SRG_REPORT_REASONS = tenguReasonsObj.SRG_REPORT_REASONS;
       const FIXREDIRECTS_REASONS = tenguReasonsObj.FIXREDIRECTS_REASONS;
+      const CREATEREDIRECTS_REASONS = tenguReasonsObj.CREATEREDIRECTS_REASONS;
       const MERGE_REASONS = tenguReasonsObj.MERGE_REASONS;
       const OVERSIGHT_REASONS = tenguReasonsObj.OVERSIGHT_REASONS;
 
@@ -591,6 +593,17 @@ $(function () {
             formatApiError: formatApiError,
           });
 
+        // Create redirects execution helper. See
+        // [[Tengu-createredirects.js]]. The module receives the shared
+        // helpers below and returns the core function wrapped inside work().
+        const { createRedirectsTarget: createRedirectsTargetCore } =
+          window.TenguCreateRedirects.create({
+            apiGet: apiGet,
+            apiPost: apiPost,
+            withToolTag: withToolTag,
+            formatApiError: formatApiError,
+          });
+
         // Contribution fetching and target-page preparation helper. MOVED to
         // [[Tengu-contribs.js]]. The module receives the shared helpers below
         // and returns the core function wrapped inside work().
@@ -736,11 +749,13 @@ $(function () {
                 secondProtectDone: false,
                 unlinkLoopDone: false,
                 fixRedirectsDone: false,
+                createRedirectsDone: false,
                 // Per-title sets for resumable loops
                 processedRollbackTitles: new Set(),
                 processedDeletionTitles: new Set(),
                 processedUnlinkTitles: new Set(),
                 processedFixRedirectsTitles: new Set(),
+                processedCreateRedirectsTitles: new Set(),
                 // Contribution data cached after the first fetch; reused on resume
                 pageEditsCache: null,
                 creationCache: null,
@@ -773,6 +788,7 @@ $(function () {
             protect: 0,
             unlink: 0,
             redirfix: 0,
+            redircreate: 0,
             recat: 0,
             uncategorize: 0,
             report: 0,
@@ -998,6 +1014,8 @@ $(function () {
               l.push("Protect pages against recreation");
             if (config.fixRedirects && config.mode === "page")
               l.push("Fix redirects");
+            if (config.createRedirects && config.mode === "page")
+              l.push("Create redirects");
             return l;
           };
           addLog(
@@ -1390,6 +1408,29 @@ $(function () {
             });
           }
 
+          // Create redirects execution helper (createRedirectsTargetCore) is
+          // in [[Tengu-createredirects.js]] (see the destructuring call in
+          // Section 05).
+          function createRedirectsTarget(targetVal) {
+            logOpStart("Create redirects", "Create redirects", targetVal, [
+              ["titles", config.createRedirectsTitles.length],
+              ["reason", reasonOrNone(config.createRedirectsReason)],
+            ]);
+            return createRedirectsTargetCore(targetVal, config, {
+              addLog: addLog,
+              onCreated: function () {
+                stats.redircreate++;
+                updateStatusDisplay();
+              },
+              processedTitles: rs.processedCreateRedirectsTitles,
+              isAborted: function () {
+                return isAborted;
+              },
+              toolTag: toolTag,
+              throttleMs: THROTTLE_MS,
+            });
+          }
+
           // Contribution fetching and target-page preparation helper
           // (prepareTargetItemsCore) was MOVED to [[Tengu-contribs.js]]
           // (see the destructuring call in Section 05).
@@ -1516,10 +1557,12 @@ $(function () {
               rs.secondProtectDone = false;
               rs.unlinkLoopDone = false;
               rs.fixRedirectsDone = false;
+              rs.createRedirectsDone = false;
               rs.processedRollbackTitles = new Set();
               rs.processedDeletionTitles = new Set();
               rs.processedUnlinkTitles = new Set();
               rs.processedFixRedirectsTitles = new Set();
+              rs.processedCreateRedirectsTitles = new Set();
               rs.pageEditsCache = null;
               rs.creationCache = null;
               rs.pagesToProtectCache = null;
@@ -3255,6 +3298,20 @@ $(function () {
               if (!isAborted) rs.fixRedirectsDone = true;
             }
 
+            // --- Create redirects ---
+            // Creates a redirect to the target page for each title in the
+            // list. Titles that already exist or are invalid are skipped and
+            // logged; they are not counted as created.
+            if (
+              config.createRedirects &&
+              config.mode === "page" &&
+              !rs.createRedirectsDone &&
+              !isAborted
+            ) {
+              await createRedirectsTarget(targetVal);
+              if (!isAborted) rs.createRedirectsDone = true;
+            }
+
             // Per-target result, so partial success is visible for each
             // account or page in a multi-target run.
             if (isMultiTarget) {
@@ -4087,6 +4144,7 @@ $(function () {
             updatePagedelUncategorizeAvailability();
             applyMoveMultiTargetLock(chkMultiTarget.checked);
             applyPermMultiTargetLock(chkMultiTarget.checked);
+            applyCreateRedirectsMultiTargetLock(chkMultiTarget.checked);
             updateMergeAvailability();
           });
           textareaMultiTarget.addEventListener("input", updateMultiTargetCount);
@@ -7490,6 +7548,129 @@ $(function () {
 
           body.appendChild(secFixRedirects);
 
+          // ============================================================================
+          // Create redirects section — page mode only, single target only.
+          // Creates a redirect to the page in the Target page field for each
+          // title in the list. Titles that already exist or are invalid are
+          // skipped and reported in the log.
+          // ============================================================================
+          const {
+            section: secCreateRedirects,
+            sectionBody: bodyCreateRedirects,
+            enableChk: chkCreateRedirects,
+          } = makeSection("Create redirects", "↪️", false);
+
+          const divCreateRedirectsStatus = document.createElement("div");
+          divCreateRedirectsStatus.className =
+            "tng-status-note tng-status-note-inactive";
+          divCreateRedirectsStatus.textContent =
+            "Creates a redirect to the target page above for each title listed. Titles that already exist, are invalid, or are listed more than once are skipped and reported in the log. Only available in page mode with a single target.";
+          bodyCreateRedirects.appendChild(divCreateRedirectsStatus);
+
+          const {
+            row: rowCreateRedirectsTitles,
+            field: fieldCreateRedirectsTitles,
+          } = makeRow("Redirect titles");
+          const textareaCreateRedirectsTitles =
+            document.createElement("textarea");
+          textareaCreateRedirectsTitles.className = "tng-input";
+          textareaCreateRedirectsTitles.rows = 5;
+          textareaCreateRedirectsTitles.placeholder =
+            "One page title per line, with the namespace prefix where required.";
+          textareaCreateRedirectsTitles.style.cssText =
+            "resize:vertical;width:100%;font-family:monospace;font-size:1em;";
+          fieldCreateRedirectsTitles.appendChild(textareaCreateRedirectsTitles);
+          const helpCreateRedirectsCount = document.createElement("div");
+          helpCreateRedirectsCount.className = "tng-help";
+          helpCreateRedirectsCount.style.width = "100%";
+          helpCreateRedirectsCount.textContent = "0 titles entered.";
+          fieldCreateRedirectsTitles.appendChild(helpCreateRedirectsCount);
+          bodyCreateRedirects.appendChild(rowCreateRedirectsTitles);
+          textareaCreateRedirectsTitles.addEventListener("input", function () {
+            const n = textareaCreateRedirectsTitles.value
+              .split("\n")
+              .filter(function (s) {
+                return s.trim();
+              }).length;
+            helpCreateRedirectsCount.textContent =
+              n + " title" + (n !== 1 ? "s" : "") + " entered.";
+          });
+
+          const {
+            row: rowCreateRedirectsReason,
+            field: fieldCreateRedirectsReason,
+          } = makeRow("Reason");
+          const selCreateRedirectsReason = makeSelect(CREATEREDIRECTS_REASONS);
+          const { wrap: filteredWrapCreateRedirectsReason } =
+            makeFilteredSelect(selCreateRedirectsReason);
+          const inputCreateRedirectsReason = makeInput(
+            "Additional details / customised reason",
+          );
+          const reasonWrapCreateRedirects = document.createElement("div");
+          reasonWrapCreateRedirects.className = "tng-reason-wrap";
+          reasonWrapCreateRedirects.appendChild(
+            filteredWrapCreateRedirectsReason,
+          );
+          reasonWrapCreateRedirects.appendChild(
+            wrapReasonInputWithLinkFix(inputCreateRedirectsReason),
+          );
+          fieldCreateRedirectsReason.appendChild(reasonWrapCreateRedirects);
+          bodyCreateRedirects.appendChild(rowCreateRedirectsReason);
+
+          body.appendChild(secCreateRedirects);
+
+          // Reversible lock: Create redirects supports a single target, so it
+          // is unavailable whenever "Process additional targets" is ticked.
+          // Tracked in its own set, separate from the page/user mode lock.
+          // Mirrors applyPermMultiTargetLock().
+          const createRedirectsMultiTargetLocked = new Set();
+          function applyCreateRedirectsMultiTargetLock(locked) {
+            const arrow =
+              secCreateRedirects.querySelector(".tng-section-arrow");
+            const hdr = secCreateRedirects.querySelector(".tng-section-header");
+            const reason = "creating redirects only supports a single target.";
+            if (locked) {
+              if (createRedirectsMultiTargetLocked.has(chkCreateRedirects))
+                return;
+              createRedirectsMultiTargetLocked.add(chkCreateRedirects);
+              chkCreateRedirects.checked = false;
+              chkCreateRedirects.disabled = true;
+              secCreateRedirects.classList.add("tng-disabled");
+              bodyCreateRedirects.classList.add("tng-hidden");
+              if (arrow) arrow.classList.remove("tng-arrow-up");
+              // Leave an existing padlock from another lock as it is.
+              if (hdr.querySelector(".tng-rights-lock")) return;
+              hdr.title = "Unavailable: " + reason;
+              const badge = document.createElement("span");
+              badge.className = "tng-rights-lock tng-createredirmulti-badge";
+              badge.textContent = "🔒";
+              badge.title = "Unavailable: " + reason;
+              if (arrow) hdr.insertBefore(badge, arrow);
+              else hdr.appendChild(badge);
+            } else {
+              if (!createRedirectsMultiTargetLocked.has(chkCreateRedirects))
+                return;
+              createRedirectsMultiTargetLocked.delete(chkCreateRedirects);
+              const badge = hdr.querySelector(".tng-createredirmulti-badge");
+              if (badge) badge.remove();
+              // If another lock still applies, keep the checkbox disabled.
+              if (hdr.querySelector(".tng-rights-lock")) return;
+              chkCreateRedirects.disabled = false;
+              secCreateRedirects.classList.toggle(
+                "tng-disabled",
+                !chkCreateRedirects.checked,
+              );
+              if (arrow) {
+                arrow.classList.toggle(
+                  "tng-arrow-up",
+                  !bodyCreateRedirects.classList.contains("tng-hidden"),
+                );
+              }
+              hdr.title = "";
+              updateStartBtn();
+            }
+          }
+
           const {
             section: secRevdel,
             sectionBody: bodyRevdel,
@@ -7989,6 +8170,13 @@ $(function () {
                 true,
                 "special pages have no links to fix.",
               );
+              applyModeLock(
+                secCreateRedirects,
+                bodyCreateRedirects,
+                chkCreateRedirects,
+                true,
+                "redirects cannot be created to special pages.",
+              );
             } else {
               applyModeLock(secPagedel, bodyPagedel, chkPagedel, false);
               applyModeLock(secProtect, bodyProtect, chkProtect, false);
@@ -8010,6 +8198,12 @@ $(function () {
                 secFixRedirects,
                 bodyFixRedirects,
                 chkFixRedirects,
+                false,
+              );
+              applyModeLock(
+                secCreateRedirects,
+                bodyCreateRedirects,
+                chkCreateRedirects,
                 false,
               );
             }
@@ -8173,6 +8367,7 @@ $(function () {
               );
               updateMultiTargetCount();
               applyPermMultiTargetLock(false);
+              applyCreateRedirectsMultiTargetLock(false);
             }
 
             // Package row: available in both modes. The preset list is
@@ -8241,6 +8436,12 @@ $(function () {
                 chkFixRedirects,
                 false,
               );
+              applyModeLock(
+                secCreateRedirects,
+                bodyCreateRedirects,
+                chkCreateRedirects,
+                false,
+              );
               // Reset the same-as-creator option when entering page mode so a
               // stale username from a previous session is not silently reused.
               chkMoveSandboxSameAsCreator.checked = false;
@@ -8288,6 +8489,13 @@ $(function () {
                 chkFixRedirects,
                 true,
                 "Fix redirects is only available in page mode.",
+              );
+              applyModeLock(
+                secCreateRedirects,
+                bodyCreateRedirects,
+                chkCreateRedirects,
+                true,
+                "Create redirects is only available in page mode.",
               );
 
               // Re-evaluate and apply strict rights-based permanent locks if permissions are missing
@@ -8356,6 +8564,13 @@ $(function () {
               chkFixRedirects,
               true,
               "Fix redirects is only available in page mode.",
+            );
+            applyModeLock(
+              secCreateRedirects,
+              bodyCreateRedirects,
+              chkCreateRedirects,
+              true,
+              "Create redirects is only available in page mode.",
             );
           }
 
@@ -8433,6 +8648,7 @@ $(function () {
               chkGS.checked ||
               chkSRG.checked ||
               chkFixRedirects.checked ||
+              chkCreateRedirects.checked ||
               chkMerge.checked ||
               chkPerm.checked
             );
@@ -8452,6 +8668,7 @@ $(function () {
           chkSRG.addEventListener("change", updateStartBtn);
           chkMoveSandbox.addEventListener("change", updateStartBtn);
           chkFixRedirects.addEventListener("change", updateStartBtn);
+          chkCreateRedirects.addEventListener("change", updateStartBtn);
           chkMerge.addEventListener("change", updateStartBtn);
           chkPerm.addEventListener("change", updateStartBtn);
 
@@ -8646,6 +8863,22 @@ $(function () {
               }
             }
 
+            if (chkCreateRedirects.checked && !chkCreateRedirects.disabled) {
+              const hasRedirectTitle = textareaCreateRedirectsTitles.value
+                .split("\n")
+                .some(function (s) {
+                  return s.trim();
+                });
+              if (!hasRedirectTitle) {
+                showNotification(
+                  fieldCreateRedirectsTitles,
+                  "Please enter at least one redirect title.",
+                );
+                textareaCreateRedirectsTitles.focus();
+                return;
+              }
+            }
+
             if (chkMoveSandbox.checked && !chkMoveSandbox.disabled) {
               if (selMoveMode.value === "movepage") {
                 if (!inputMovePageDest.value.trim()) {
@@ -8793,6 +9026,13 @@ $(function () {
             function buildMergeReason() {
               const sel = selMergeReason.value;
               const inp = inputMergeReason.value.trim();
+              if (sel && inp) return sel + ": " + inp;
+              return sel || inp;
+            }
+
+            function buildCreateRedirectsReason() {
+              const sel = selCreateRedirectsReason.value;
+              const inp = inputCreateRedirectsReason.value.trim();
               if (sel && inp) return sel + ": " + inp;
               return sel || inp;
             }
@@ -9146,6 +9386,15 @@ $(function () {
               fixRedirectsReason:
                 (inputFixRedirectsReason.value.trim() ||
                   selFixRedirectsReason.value) + suffix,
+              createRedirects:
+                chkCreateRedirects.checked && !chkCreateRedirects.disabled,
+              createRedirectsTitles: textareaCreateRedirectsTitles.value
+                .split("\n")
+                .map(function (s) {
+                  return s.trim();
+                })
+                .filter(Boolean),
+              createRedirectsReason: buildCreateRedirectsReason() + suffix,
               moveSandbox: chkMoveSandbox.checked && !chkMoveSandbox.disabled,
               moveSandboxMode: selMoveMode.value,
               movePageDest: buildMovePageDestTitle(),
@@ -9271,6 +9520,7 @@ $(function () {
               if (config.protectRecreation)
                 features.push("🔏 Protect pages against recreation");
               if (config.fixRedirects) features.push("🔀 Fix redirects");
+              if (config.createRedirects) features.push("↪️ Create redirects");
               if (config.rd) features.push("👁️ Delete revisions");
               if (config.permRequest)
                 features.push("🙋 Request permissions on Meta-Wiki");
@@ -10644,6 +10894,13 @@ $(function () {
                       true,
                       "the target page does not exist.",
                     );
+                    applyModeLock(
+                      secCreateRedirects,
+                      bodyCreateRedirects,
+                      chkCreateRedirects,
+                      true,
+                      "the target page does not exist.",
+                    );
                   } else {
                     applyModeLock(secPagedel, bodyPagedel, chkPagedel, false);
                     // Keep Move page locked for Wikidata main-namespace targets.
@@ -10660,6 +10917,12 @@ $(function () {
                       secFixRedirects,
                       bodyFixRedirects,
                       chkFixRedirects,
+                      false,
+                    );
+                    applyModeLock(
+                      secCreateRedirects,
+                      bodyCreateRedirects,
+                      chkCreateRedirects,
                       false,
                     );
                   }
